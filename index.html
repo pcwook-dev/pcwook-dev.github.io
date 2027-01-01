@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>방과후 올림픽</title>
-<meta name="claude:search" content="90년대 도트 그래픽 스타일의 스포츠 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 999가지이고 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 주루와 도루가 있는 3회 경기다. Retro pixel-art multi-sport arcade games portal, summer and winter games collection.">
+<meta name="claude:search" content="90년대 도트 그래픽 스타일의 스포츠 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 999가지이고 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트, 희생타가 있는 3회 경기다. Retro pixel-art multi-sport arcade games portal, summer and winter games collection.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -38,6 +38,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid
 .lv button[aria-pressed=true]{background:#ffd84a;color:#2b2420}
 #swing{background:#e0402f;border-radius:30px;min-height:56px;padding:0 28px;font-size:18px;box-shadow:inset 0 -5px #a32519;flex:1 1 140px;max-width:260px}
 #steal{background:#ffd84a;color:#2b2420;border-radius:30px;min-height:56px;padding:0 20px;box-shadow:inset 0 -5px #c79f1e}#steal:disabled{background:#4d5565;color:#b9c0cd;box-shadow:none;cursor:default}
+.lv button:disabled{background:#3d4452;color:#98a1b1;cursor:default}#tactics button{min-height:56px;padding:0 18px}
 #swing:active{box-shadow:inset 0 4px #a32519}
 @media(max-width:500px){.lv{flex-basis:100%}.lv button{flex:1}#swing{max-width:none}}
 #dpad button{min-width:60px;min-height:56px;font-size:20px;touch-action:none}#dpad button:active{background:#ffd84a;color:#2b2420}
@@ -67,7 +68,7 @@ html:has(.wide){overflow:hidden}
 .wide .tube{grid-area:1/2/6/3;align-self:start;width:calc(min(var(--h),(var(--w) - 228px)*.75)*4/3)}
 .phone.wide #tabs{grid-area:1/1;padding:5px 0 0}.wide #tabs>*{padding:0 6px;min-height:34px;flex:0 0 auto;font-size:14px}.wide #tabs select{flex:1 1 0;padding:0 2px}
 .phone.wide .brand{grid-area:1/3/4/4;align-self:start;padding:5px 0 0;gap:5px;flex-wrap:wrap}.phone.wide .brand button{flex:1 0 auto;padding:0 6px;min-height:34px;font-size:14px}
-.wide #modes{grid-area:2/1}.wide #levels{grid-area:3/1}.wide #kinds,.wide #dpad{grid-area:5/1}.wide .lv{gap:4px}.phone.wide .lv button{padding:0;min-height:34px;font-size:12px;letter-spacing:-.5px}.wide #modes,.wide #kinds{flex-direction:column}
+.phone .pad>#tactics{order:-1}.phone #tactics button{min-height:52px;font-size:17px}.wide #tactics{grid-area:5/1;flex-direction:column;margin-bottom:8px}.phone.wide #tactics button{min-height:min(64px,var(--h)*.2);font-size:16px}.wide #modes{grid-area:2/1}.wide #levels{grid-area:3/1}.wide #kinds,.wide #dpad{grid-area:5/1}.wide .lv{gap:4px}.phone.wide .lv button{padding:0;min-height:34px;font-size:12px;letter-spacing:-.5px}.wide #modes,.wide #kinds{flex-direction:column}
 .wide #dpad{flex-wrap:wrap}.phone.wide #dpad button{flex:1 0 40%;min-height:min(84px,var(--h)*.23);min-width:0;font-size:20px}.phone.wide:has(#swing[hidden]) #steal{grid-area:5/3;margin-bottom:8px;min-height:min(84px,var(--h)*.27)}.phone.wide #dpad [data-key=ArrowUp]{order:-1;flex-basis:100%;min-height:min(46px,var(--h)*.145)}.phone.wide #dpad [data-key=ArrowDown]{order:2;flex-basis:100%;min-height:min(46px,var(--h)*.145)}
 .phone.wide #steal{grid-area:4/3;align-self:end;min-height:min(54px,var(--h)*.17)}.phone.wide #swing{grid-area:5/3;min-height:min(84px,var(--h)*.27)}.wide #dpad,.wide #kinds,.wide #swing{margin-bottom:8px}
 </style></head>
@@ -97,6 +98,9 @@ html:has(.wide){overflow:hidden}
     </div>
     <div class="lv" id="dpad" role="group" aria-label="방향" hidden>
       <button data-key="ArrowLeft" aria-label="왼쪽">◀</button><button data-key="ArrowUp" aria-label="위">▲</button><button data-key="ArrowDown" aria-label="아래">▼</button><button data-key="ArrowRight" aria-label="오른쪽">▶</button>
+    </div>
+    <div class="lv" id="tactics" role="group" aria-label="작전" hidden>
+      <button data-plan="bunt">번트</button><button data-plan="sac">희생타</button>
     </div>
     <button id="steal" disabled hidden>도루</button><button id="swing">시작</button>
     <p id="help"></p>
@@ -222,13 +226,13 @@ const sfx = {
 /* ───────── 게임 상태 ───────── */
 const store = { get() { try { return JSON.parse(localStorage.getItem('homerun-best')) || {}; } catch { return {}; } }, set(v) { try { localStorage.setItem('homerun-best', JSON.stringify(v)); } catch {} } };
 const best = store.get();
-const g = { match: true, low: 0, inn: 1, half: 0, opp: 0, got: 0, aim: { x: 0, y: .82 }, kind: 'fast', prev: '', ctrl: 0, mode: 'title', t: 0, clock: 0, lv: 0, score: 0, hr: 0, hits: 0, s: 0, b: 0, o: 0, runners: [], gone: false, then: null, runs: 0, cpuGo: null, thr: null, n: 0, broken: [], msg: '', sub: '', swingAt: null, pitch: null, fly: null, parts: [], shake: 0 };
+const g = { match: true, low: 0, inn: 1, half: 0, opp: 0, got: 0, aim: { x: 0, y: .82 }, kind: 'fast', prev: '', ctrl: 0, mode: 'title', t: 0, clock: 0, lv: 0, score: 0, hr: 0, hits: 0, s: 0, b: 0, o: 0, plan: '', runners: [], gone: false, then: null, runs: 0, cpuGo: null, thr: null, n: 0, broken: [], msg: '', sub: '', swingAt: null, pitch: null, fly: null, parts: [], shake: 0 };
 const HOME = [[4.6, 16], [3.6, 22], [-3.6, 22], [-4.6, 16], [-15, 42], [0, 52], [15, 42]];
 let men = HOME.map(([x, z]) => ({ x, z, tx: x, tz: z }));
 const go = mode => { g.mode = mode; g.t = 0; controls(); };
 
 const HELP = {
-  bat: '공이 네모 칸에 들어오는 순간 스페이스바, 화면 터치, 빨간 버튼 중 하나로 휘두르세요. 빠지는 공은 참으면 볼! 주자가 있으면 투수가 던지는 순간 도루 버튼이나 E 키로 뛰어요. 너무 빨리 뛰면 견제에 걸려요.',
+  bat: '공이 네모 칸에 들어오는 순간 빨간 버튼, 화면 터치, 스페이스바로 휘둘러요. 빠지는 공은 참으면 볼!\n도루(E): 투수가 던지는 순간 뛰어요. 너무 빠르면 견제에 걸려요.\n번트(B): 공을 살짝 굴려 주자를 한 베이스 보내요. 나는 아웃될 수 있어요.\n희생타(F): 공을 멀리 띄워 2루나 3루 주자를 보내요. 나는 아웃!',
   pitch: '방향키(WASD)나 화면 터치로 코스를 정하고 구종을 고르세요. 스페이스바, 빨간 버튼, 또는 화면의 같은 곳을 한 번 더 누르면 게이지가 움직이고, 가운데에서 한 번 더 누르면 정확히 던져요. 상대가 도루하면 직구가 잡기 쉬워요.',
   match: '3회 동안 번갈아 치고 던져요. 이기면 1학년 동, 3학년 은, 6학년 금메달! 3아웃이 되거나 한 번에 5점을 내면 공수교대! 학년은 경기 중에도 바꿀 수 있어요.',
   solo: '3아웃이 될 때까지 쳐서 최고 기록에 도전하세요.',
@@ -238,16 +242,17 @@ function controls() {  // 화면 아래 버튼과 안내문을 지금 상황에 
   const mark = (sel, on) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', on(b.dataset)));
   mark('[data-lv]', d => +d.lv === g.lv); if (sport !== 'baseball') return; put($('levels'), 'hidden', false); put($('dpad'), 'hidden', true); put($('swing'), 'hidden', false);
   const menu = g.mode === 'title' || g.mode === 'over', def = !menu && defending();
-  put($('modes'), 'hidden', !menu); put($('kinds'), 'hidden', !def); put($('steal'), 'hidden', menu || def); put($('steal'), 'textContent', '도루');
-  put($('swing'), 'textContent', g.mode === 'title' ? '시작' : g.mode === 'over' ? '다시 하기' : !def ? '휘두르기' : g.mode === 'gauge' ? '지금 던지기!' : g.mode === 'aim' ? '투구 준비' : '수비 중');
+  put($('modes'), 'hidden', !menu); put($('kinds'), 'hidden', !def); put($('steal'), 'hidden', menu || def); put($('tactics'), 'hidden', menu || def); put($('steal'), 'textContent', '도루');
+  put($('swing'), 'textContent', g.mode === 'title' ? '시작' : g.mode === 'over' ? '다시 하기' : !def ? { bunt: '톡 맞히기!', sac: '멀리 띄우기!' }[g.plan] || '휘두르기' : g.mode === 'gauge' ? '지금 던지기!' : g.mode === 'aim' ? '투구 준비' : '수비 중');
   put($('help'), 'textContent', menu ? (g.match ? HELP.match : HELP.solo) : def ? HELP.pitch : HELP.bat);
-  mark('[data-match]', d => !!+d.match === g.match); mark('[data-kind]', d => d.kind === g.kind);
+  mark('[data-match]', d => !!+d.match === g.match); mark('[data-kind]', d => d.kind === g.kind); mark('[data-plan]', d => d.plan === g.plan);
 }
 function newGame() {
-  Object.assign(g, { low: g.lv, inn: 1, half: 0, opp: 0, got: 0, prev: '', score: 0, hr: 0, hits: 0, s: 0, b: 0, o: 0, runners: [], then: null, n: 0, broken: [], parts: [], fresh: false });
+  Object.assign(g, { low: g.lv, inn: 1, half: 0, opp: 0, got: 0, prev: '', score: 0, hr: 0, hits: 0, s: 0, b: 0, o: 0, plan: '', runners: [], then: null, n: 0, broken: [], parts: [], fresh: false });
   sfx.start(); ready();
 }
 function ready() {
+  if (g.plan === 'sac' && !sacOk()) g.plan = '';
   g.swingAt = null; g.done = false; g.fly = null; g.gone = false; g.cpuGo = null; men.forEach((m, i) => { [m.tx, m.tz] = HOME[i]; }); go('ready');
 }
 const inZone = (x, y) => Math.abs(x) <= .36 && y >= .48 && y <= 1.17;
@@ -286,15 +291,24 @@ function judge(err, strike, win, r = Math.random()) {
   if (a < .08) return r < .35 ? 'single' : r < .68 ? 'flyout' : 'ground';
   return a < .11 ? 'foul' : 'miss';
 }
+// 번트와 희생타는 맞히기가 쉬운 대신 타자가 거의 아웃됨
+function judgePlan(plan, err, strike, win, r = Math.random()) {
+  let a = Math.abs(err) / win; if (!strike) a = a * 1.5 + .04;
+  if (plan === 'bunt') return a < .025 && r < .4 ? 'bunthit' : a < .08 ? 'bunt' : a < .1 ? 'buntpop' : a < .15 ? 'foul' : 'miss';
+  return a < .05 ? (r < .85 ? 'flyout' : 'single') : a < .09 ? (r < .6 ? 'flyout' : 'ground') : a < .13 ? 'foul' : 'miss';
+}
+const sacOk = () => g.o < 2 && (occupied(2) || occupied(3));
+const canPlan = k => !defending() && !['title', 'over', 'fly'].includes(g.mode) && !(g.mode === 'pitch' && g.swingAt !== null) && (k !== 'sac' || sacOk());
+function setPlan(k) { if (!canPlan(k)) return; g.plan = g.plan === k ? '' : k; beep(g.plan ? 660 : 330, 0, .06); controls(); }  // 한 번 더 누르면 취소
 function contact() {
   g.done = true;
-  const p = g.pitch, err = g.t - p.time, win = defending() ? 1 : LEVELS[p.lv].window; let res = judge(err, p.strike, win);
+  const p = g.pitch, err = g.t - p.time, win = defending() ? 1 : LEVELS[p.lv].window; const plan = defending() ? '' : g.plan; let res = plan ? judgePlan(plan, err, p.strike, win) : judge(err, p.strike, win);
   if (defending() && res === 'homer' && Math.random() < .4) res = pick(['flyout', 'ground', 'single']);
   if (res === 'miss') { g.late = err > 0 ? '조금 늦었어요' : '조금 빨랐어요'; if (!p.strike) g.late = '빠지는 공이었어요'; if (defending()) g.late = p.strike ? '헛스윙을 끌어냈어요' : '유인구에 속았어요'; return; }
   sfx.hit(); if (!calm) g.shake = res === 'homer' ? .35 : .12;
   const from = ballAt(p, Math.min(g.t, p.time * 1.06)); from.z = Math.max(0, from.z);
   const side = err < 0 ? -1 : 1, k = clamp(err / (win * .075) * .3 + rnd(-.14, .14), -.42, .42);
-  const fly = { res, from, dur: 1.4, roll: null, h: 6, to: null };
+  const fly = { res, from, dur: 1.4, roll: null, h: 6, to: null, plan };
   if (res === 'homer') {
     fly.dur = 2; const left = PANELS.map((p, i) => i).filter(i => !g.broken.includes(i)), r = Math.random();
     const at = (sx, sy) => ({ x: (sx - CX) * 91 / F, y: EYE + (HZ - sy) * 91 / F, z: 85 });
@@ -302,9 +316,13 @@ function contact() {
     else if (r < .5) { fly.pool = true; fly.h = 15; fly.to = at(rnd(POOL.x + 6, POOL.x + POOL.w - 6), POOL.y + 3); }
     else { fly.h = 20; fly.to = { x: k * 75, y: 31, z: 85 }; }
   } else if (res === 'foul') { fly.dur = .9; fly.to = { x: side * rnd(20, 28), y: rnd(4, 12), z: 14 }; fly.h = 4; }
+  else if (res.startsWith('bunt')) {  // 투수 앞 좌우로 짧게
+    const q = pick([-1, 1]), m = men[q > 0 ? 0 : 3]; fly.to = { x: q * rnd(1.8, 3), y: res === 'buntpop' ? .9 : .1, z: rnd(6, 8) }; fly.h = res === 'buntpop' ? 3 : 0; fly.dur = 1.15;
+    m.tx = fly.to.x + q * .6; m.tz = fly.to.z + (res === 'bunthit' ? 3 : .6); m.run = true;
+  }
   else if (res === 'flyout' || res === 'ground') {
-    const near = (res === 'ground' ? [0, 1, 2, 3] : [4, 5, 6, 1, 2]).sort((a, b) => Math.abs(HOME[a][0] / HOME[a][1] - k) - Math.abs(HOME[b][0] / HOME[b][1] - k));
-    const m = men[near[0]]; m.tx = m.x + rnd(-2, 2); m.tz = m.z + rnd(-2, 2); m.run = true;
+    const near = (res === 'ground' ? [0, 1, 2, 3] : plan === 'sac' ? [4, 5, 6] : [4, 5, 6, 1, 2]).sort((a, b) => Math.abs(HOME[a][0] / HOME[a][1] - k) - Math.abs(HOME[b][0] / HOME[b][1] - k));
+    fly.deep = near[0] > 3; const m = men[near[0]]; m.tx = m.x + rnd(-2, 2); m.tz = m.z + rnd(-2, 2); m.run = true;
     fly.to = { x: m.tx, y: .9, z: m.tz }; fly.h = res === 'ground' ? 0 : 12; fly.dur = res === 'ground' ? .9 : 1.9;
   } else {
     const z = { single: rnd(28, 34), double: rnd(46, 50), triple: rnd(56, 60) }[res], q = res === 'single' ? k : (k < 0 ? -1 : 1) * rnd(.15, res === 'triple' ? .42 : .24);
@@ -313,8 +331,8 @@ function contact() {
     m.tx = fly.roll.x; m.tz = fly.roll.z; m.run = true;
   }
   if (res === 'foul') sendBack();
-  else if (res === 'flyout' || res === 'ground') { if (res === 'flyout') sendBack(); else for (const r of g.runners) r.steal = false; g.runners.push(Object.assign(runner(0, 1), { dead: true })); }
-  else g.runs = advance({ single: 1, double: 2, triple: 3, homer: 4 }[res]);
+  else if (['flyout', 'ground', 'bunt', 'buntpop'].includes(res)) { if (res === 'bunt') g.runs = g.o < 2 ? moveUp() : 0; else if (res === 'flyout' || res === 'buntpop') sendBack(); else for (const r of g.runners) r.steal = false; g.runners.push(Object.assign(runner(0, 1), { dead: true })); }
+  else g.runs = advance({ single: 1, double: 2, triple: 3, homer: 4, bunthit: 1 }[res]);
   g.fly = fly; go('fly');
 }
 const say = (msg, sub = '', hold = 1.1, then = null) => { g.msg = msg; g.sub = sub; g.hold = hold; g.then = then; go('msg'); };
@@ -332,6 +350,18 @@ function advance(n) {  // 안타: 주자와 타자가 n루씩 달림
   for (const r of g.runners) { r.goal = Math.min(4, (r.steal ? r.from : r.goal) + n); r.v = n === 4 ? TROT : RUN; r.steal = false; }
   const me = runner(0, n); me.joy = n === 4; if (n === 4) me.v = TROT; g.runners.push(me);
   return g.runners.filter(r => r.goal === 4).length;
+}
+function moveUp() {  // 희생번트: 주자만 한 베이스씩
+  for (const r of g.runners) { r.goal = Math.min(4, (r.steal ? r.from : r.goal) + 1); r.v = RUN; r.steal = false; }
+  return g.runners.filter(r => r.goal === 4).length;
+}
+function tagUp() {  // 외야 뜬공을 잡은 뒤 2루와 3루 주자가 뜀
+  let n = 0; for (const b of [3, 2]) { const r = g.runners.find(r => r.p === b && r.goal === b); if (r && !(b === 2 && occupied(3))) { r.goal++; r.v = RUN; n++; } }
+  return n;
+}
+function sacrifice(msg, runs) {  // 타자는 아웃, 주자는 앞으로
+  const def = defending(); g.o++; newBatter(); sfx[def ? 'ball' : 'good']();
+  say(msg, (def ? '타자는 아웃, ' : '나는 아웃, ') + (runs ? (def ? `상대가 ${runs}점 냈어요` : `${runs}점 들어왔어요!`) : basesText()), 1.8);
 }
 function walk() {  // 볼넷: 밀리는 주자만 한 베이스씩
   let n = 1; while (n < 4 && occupied(n)) n++;
@@ -368,7 +398,7 @@ function thrown() {  // 송구가 베이스에 도착: 주자가 먼저면 세�
   g.runners = g.runners.filter(q => q !== r); g.o++; sfx[def ? 'good' : 'out']();
   say(pick ? '견제 아웃!' : '도루 아웃!', pick ? '너무 일찍 뛰었어요' : `${b}루에서 잡혔어요`, 1.3, g.o < 3 ? next : null);
 }
-const newBatter = () => { g.s = g.b = 0; };
+const newBatter = () => { g.s = g.b = 0; g.plan = ''; };
 function out(msg, sub) { g.o++; newBatter(); sfx[defending() ? 'good' : 'out'](); say(msg, sub, 1.4); }
 function strike(sub) { g.s++; if (g.s === 3) out('삼진 아웃!', sub); else { sfx.strike(); say('스트라이크!', sub, .95); } }
 function missed() {  // 포수가 공을 잡음: 도루 중이면 송구부터
@@ -386,7 +416,11 @@ function call() {
 }
 function landed() {
   const f = g.fly, r = f.res; g.runners = g.runners.filter(q => !q.dead);
+  if (r === 'foul' && f.plan === 'bunt' && g.s === 2 && g.lv) return out('번트 아웃', '2스트라이크에 번트 파울은 아웃!');  // 1학년은 봐줌
   if (r === 'foul') { if (g.s < 2) g.s++; sfx.strike(); return say('파울', defending() ? '아슬아슬했어요' : '타이밍이 거의 맞았어요', .95); }
+  if (r === 'buntpop') return out('번트 아웃', '공이 떠서 잡혔어요');
+  if (r === 'bunt') return g.o < 2 && (g.runs || g.runners.length) ? sacrifice('희생번트!', g.runs) : out('번트 아웃', '1루에서 아웃');
+  if (r === 'flyout' && f.deep && g.o < 2 && tagUp()) { const n = g.runners.filter(q => q.goal === 4).length; return sacrifice(n ? '희생플라이!' : '희생타!', n); }
   if (r === 'flyout') return out('뜬공 아웃', '수비수가 잡았어요');
   if (r === 'ground') return out('땅볼 아웃', '1루에서 아웃');
   const def = defending(); if (!def) g.hits++; newBatter();
@@ -398,7 +432,7 @@ function landed() {
     if (def) return say('홈런 허용', pts, 2);
     return say(runs === 4 ? '만루 홈런!!' : '홈런!!', f.win != null ? `전광판 직격! ${runs}점` : f.pool ? `풍덩! 수영장 홈런 ${runs}점` : `담장을 훌쩍 넘겼어요! ${runs}점`, 2.4);
   }
-  sfx[def ? 'ball' : 'good'](); say({ single: '안타!', double: '2루타!', triple: '3루타!' }[r], pts, 1.4);
+  sfx[def ? 'ball' : 'good'](); say({ single: '안타!', double: '2루타!', triple: '3루타!', bunthit: '번트 안타!' }[r], pts, 1.4);
 }
 function nextPlay() {
   if (g.match) {
@@ -423,7 +457,7 @@ function action() {
   if (g.mode === 'title' || (g.mode === 'over' && g.t > .6)) return newGame();
   if (g.mode === 'aim') { beep(440, 0, .06); return go('gauge'); }
   if (g.mode === 'gauge') { g.ctrl = gauge(); return go('windup'); }
-  if (g.mode === 'pitch' && !defending() && g.swingAt === null) { g.swingAt = g.t + clamp((performance.now() - last) / 1000, 0, .05); g.late = ''; sfx.swing(); }
+  if (g.mode === 'pitch' && !defending() && g.swingAt === null) { g.swingAt = g.t + clamp((performance.now() - last) / 1000, 0, .05); g.late = ''; if (g.plan !== 'bunt') sfx.swing(); }
 }
 function setLevel(n) {
   g.lv = clamp(n, 0, 2);  // 경기 중에는 다음 공부터 적용
@@ -464,7 +498,7 @@ addEventListener('keydown', e => {
   if (key === 'Space' || key === 'Enter') {
     if (e.target.tagName === 'BUTTON' && e.target.id !== 'swing') return;
     e.preventDefault(); if (!e.repeat) { if (key === 'Space' && MINI[sport]?.spaceAlt && play[sport].mode === 'play') second(); else action(); }
-  } else if (key === 'ArrowLeft' || key === 'ArrowRight') { if (menu) setLevel(g.lv + (key === 'ArrowLeft' ? -1 : 1)); } else if (key === 'KeyM') toggleMute(); else if (key === 'KeyE' && !e.repeat) second();
+  } else if (key === 'ArrowLeft' || key === 'ArrowRight') { if (menu) setLevel(g.lv + (key === 'ArrowLeft' ? -1 : 1)); } else if (key === 'KeyM') toggleMute(); else if (key === 'KeyE' && !e.repeat) second(); else if (ball && !e.repeat && (key === 'KeyB' || key === 'KeyF')) setPlan(key === 'KeyB' ? 'bunt' : 'sac');
 });
 addEventListener('keyup', e => { if (e.code === 'Space' && e.target.id === 'swing') e.preventDefault(); });
 cv.addEventListener('pointerdown', e => {
@@ -487,6 +521,7 @@ function menuTap(x, y) {  // 시작 화면에 그려진 ◀ 학년 ▶도 눌러
 cv.addEventListener('pointermove', e => { slideFinger(e); if (touch.has(e.pointerId) || (MINI[sport] && MINI[sport].hover)) point(e); if (sport === 'baseball' && g.mode === 'aim') aimAt(e); });
 document.querySelectorAll('[data-match]').forEach(b => b.addEventListener('click', e => { setMatch(!!+b.dataset.match); if (e.detail) b.blur(); }));
 document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', e => { setKind(b.dataset.kind); if (e.detail) b.blur(); }));
+document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', e => { setPlan(b.dataset.plan); if (e.detail) b.blur(); }));
 $('big').addEventListener('click', e => { setBig(!big); if (e.detail) e.currentTarget.blur(); });
 $('steal').addEventListener('pointerdown', e => { e.preventDefault(); second(); });
 $('steal').addEventListener('click', e => { if (e.detail === 0) second(); });
@@ -523,7 +558,7 @@ function update(dt) {
   else if (g.mode === 'fly' && g.t > g.fly.dur + (g.fly.roll ? .7 : 0)) landed();
   else if (g.mode === 'steal' && g.t > g.thr.dur) thrown();
   else if (g.mode === 'msg' && g.t > g.hold && settled()) { const f = g.then; g.then = null; f ? f() : nextPlay(); }
-  put($('steal'), 'disabled', !canSteal());
+  put($('steal'), 'disabled', !canSteal()); document.querySelectorAll('[data-plan]').forEach(b => put(b, 'disabled', !canPlan(b.dataset.plan)));
 }
 
 /* ───────── 그리기 ───────── */
@@ -585,9 +620,10 @@ function batter() {
   const x = 112, y = 228, Y = y;
   let s = -1;  // 스윙 진행: 0 시작, 1 타격 순간, 2 마무리
   if (g.swingAt !== null && !(g.mode === 'pitch' && g.t < g.swingAt)) s = g.mode === 'pitch' ? clamp((g.t - g.swingAt) / SWING_DELAY, 0, 2.4) : g.mode === 'fly' ? clamp(1 + g.t / .1, 1, 2.4) : 2.4;
-  const bob = s < 0 && !calm ? Math.round(Math.sin(g.clock * 5)) : 0, a = clamp(s, 0, 1), b = clamp(s - 1, 0, 1);
-  const lean = s > 0 ? 3 : 0, hx = s < 0 ? x + 4 : x + 4 + 20 * a - 28 * b, hy = Y - 58 + bob + 10 * a - 14 * b;
-  const ang = s < 0 ? -1.85 : -1.85 + 1.85 * a - 2.5 * b, len = 40 - 8 * b;
+  const bob = s < 0 && !calm ? Math.round(Math.sin(g.clock * 5)) : 0, a = clamp(s, 0, 1); let b = clamp(s - 1, 0, 1);
+  const lean = s > 0 ? 3 : 0; let hx = s < 0 ? x + 4 : x + 4 + 20 * a - 28 * b, hy = Y - 58 + bob + 10 * a - 14 * b;
+  let ang = s < 0 ? -1.85 : -1.85 + 1.85 * a - 2.5 * b, len = 40 - 8 * b;
+  if (!defending() && g.plan === 'bunt') { hx = x + 20 + 5 * a; hy = Y - 46 + bob; ang = -.08; len = 34; b = 1; }  // 번트 자세: 방망이를 눕혀서 내밂
   const bat = () => { const ux = Math.cos(ang), uy = Math.sin(ang); line(hx - ux * 3, hy - uy * 3, hx + ux * 14, hy + uy * 14, 3, '#8d5527'); line(hx + ux * 14, hy + uy * 14, hx + ux * len, hy + uy * len, 5, '#d99a4e'); line(hx + ux * 16, hy + uy * 16 - 1, hx + ux * (len - 2), hy + uy * (len - 2) - 1, 2, '#f7cf8d'); };
   const arms = () => { line(x - 11 + lean, Y - 52 + bob, hx - 2, hy + 1, 7, P.deep); line(x + 11 + lean, Y - 52 + bob, hx, hy + 1, 7, P.main); R(hx - 5, hy - 4, 9, 9, '#fff'); R(hx - 5, hy + 2, 9, 3, '#cfd6e4'); };
   if (b < .5) { bat(); arms(); }
@@ -614,7 +650,7 @@ function drawBall(p, trail) {
 function flyPos(f, t) {
   const u = clamp(t / f.dur, 0, 1), m = (a, b) => a + (b - a) * u;
   if (t > f.dur && f.roll) { const v = clamp((t - f.dur) / .7, 0, 1), e = 1 - (1 - v) ** 2; return { x: f.to.x + (f.roll.x - f.to.x) * e, y: .1 + Math.abs(Math.sin(v * 9)) * (1 - v) * .8, z: f.to.z + (f.roll.z - f.to.z) * e }; }
-  const y = f.res === 'ground' ? m(f.from.y, .1) + Math.abs(Math.sin(u * 12)) * .7 * (1 - u) : m(f.from.y, f.to.y) + 4 * f.h * u * (1 - u);
+  const y = ['ground', 'bunt', 'bunthit'].includes(f.res) ? m(f.from.y, .1) + Math.abs(Math.sin(u * 12)) * .7 * (1 - u) : m(f.from.y, f.to.y) + 4 * f.h * u * (1 - u);
   return { x: m(f.from.x, f.to.x), y, z: m(f.from.z, f.to.z) };
 }
 function hud() {
@@ -643,6 +679,7 @@ function render() {
     const a = proj(-.36, 1.17, 0), b = proj(.36, .48, 0); c.globalAlpha = .75;
     for (let x = a.x; x < b.x; x += 5) { R(x, a.y, 3, 1, '#fff'); R(x, b.y, 3, 1, '#fff'); } for (let y = a.y; y < b.y; y += 5) { R(a.x, y, 1, 3, '#fff'); R(b.x, y, 1, 3, '#fff'); } c.globalAlpha = 1;
   }
+  if (play && !defending() && g.plan && ['ready', 'windup', 'pitch'].includes(g.mode)) { R(216, 208, 98, 22, '#1b2130'); R(216, 208, 98, 2, '#ffd84a'); text(g.plan === 'bunt' ? '번트 준비!' : '희생타 준비!', 265, 213, 12, '#ffd84a', 'center'); }
   const inAir = g.mode === 'pitch' && g.t < g.pitch.time * 1.13;
   if (defending() && ['aim', 'gauge', 'windup'].includes(g.mode)) {  // 조준점과 제구 게이지
     const q = proj(g.aim.x, g.aim.y, 0), col = inZone(g.aim.x, g.aim.y) ? '#ffd84a' : '#8fe0ff';
@@ -675,7 +712,7 @@ function render() {
     panel(172, 150, 140, 66); text(g.match ? '공수교대 경기' : '홈런 도전', 242, 158, 12, '#fff', 'center'); text(`◀ ${LEVELS[g.lv].name} ▶`, 242, 174, 12, '#fff', 'center');
     if (blink) text('눌러서 시작!', 242, 194, 12, '#ffd84a', 'center');
   } else if (g.mode === 'msg') {
-    const big = g.msg.includes('홈런!!'), bad = defending() ? /안타|루타|홈런|볼넷|도루 허용/.test(g.msg) : g.msg.includes('아웃'); R(0, 44, W, 56, '#1b2130'); R(0, 44, W, 2, '#ffd84a'); R(0, 98, W, 2, '#ffd84a');
+    const big = g.msg.includes('홈런!!'), bad = defending() ? /안타|루타|홈런|볼넷|도루 허용|희생/.test(g.msg) : g.msg.includes('아웃'); R(0, 44, W, 56, '#1b2130'); R(0, 44, W, 2, '#ffd84a'); R(0, 98, W, 2, '#ffd84a');
     text(g.msg, 160, big ? 46 : g.sub ? 51 : 60, big ? 36 : 24, bad ? '#ff9c8c' : '#ffd84a', 'center');
     if (g.sub) text(g.sub, 160, 82, 12, '#fff', 'center');
   } else if (g.mode === 'over') {
@@ -2243,7 +2280,7 @@ function pressMini() {
 function second() { if (sport === 'baseball') return steal(); const G = MINI[sport], m = play[sport]; if (G && G.alt && m.mode === 'play') G.alt(m); }
 function stepMini(dt) { const G = MINI[sport], m = play[sport]; g.clock += dt; if (m.mode !== 'title') m.t += dt; if (m.mode === 'play') G.update(m, dt); }
 function miniControls() {
-  const G = MINI[sport], m = play[sport]; for (const id of ['modes', 'kinds']) put($(id), 'hidden', true);
+  const G = MINI[sport], m = play[sport]; for (const id of ['modes', 'kinds', 'tactics']) put($(id), 'hidden', true);
   const on = m.mode === 'play'; put($('levels'), 'hidden', !!G.arcade && on); put($('dpad'), 'hidden', !(G.pad && on)); if (G.pad) document.querySelectorAll('[data-key]').forEach(b => put(b, 'hidden', !G.pad.includes(b.dataset.key)));
   put($('steal'), 'hidden', !G.alt); if (G.alt) { put($('steal'), 'textContent', G.altLabel); put($('steal'), 'disabled', m.mode !== 'play'); }
   put($('swing'), 'textContent', m.mode === 'title' ? '시작' : m.mode === 'over' ? '다시 하기' : G.label(m)); put($('swing'), 'hidden', on && !!G.idle); put($('help'), 'textContent', G.help.replace(/([요!]\.?) /g, '$1\n'));

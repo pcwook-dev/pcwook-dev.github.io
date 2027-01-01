@@ -52,7 +52,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid
 /* 휴대폰 전용. phone: 휴대폰, ingame: 게임 중, wide: 가로 배치, turn: 세로로 든 채 화면만 눕힘 (클래스는 fit()이 붙임) */
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#swing,#steal{touch-action:none}
-#big{display:none;background:#ffd84a;color:#2b2420;border-radius:9px;padding:0 14px}
+#big{background:#ffd84a;color:#2b2420;border-radius:9px;padding:0 14px}
 .phone{padding:8px;gap:8px}.phone #big{display:block}
 .phone.ingame{padding:0;gap:0;place-items:stretch;--w:100vw;--h:100dvh}
 .phone.ingame #tabs{border-radius:0;box-shadow:none;padding:4px;gap:4px;max-width:none}.phone.ingame .tv{padding:0;background:#17130f;border-radius:0;box-shadow:none}
@@ -72,6 +72,11 @@ html:has(.wide){overflow:hidden}
 .phone .pad>#uni{order:-1;flex-basis:100%;min-height:52px;font-size:17px}.phone.wide #uni{grid-area:5/1;margin-bottom:8px;padding:0;min-height:min(64px,var(--h)*.2);font-size:15px}.phone .pad>#tactics{order:-1}.phone #tactics button{min-height:52px;font-size:17px}.wide #tactics{grid-area:5/1;flex-direction:column;margin-bottom:8px}.phone.wide #tactics button{min-height:min(64px,var(--h)*.2);font-size:16px}.wide #modes{grid-area:2/1}.wide #levels{grid-area:3/1}.wide #kinds,.wide #dpad{grid-area:5/1}.wide .lv{gap:4px}.phone.wide .lv button{padding:0;min-height:34px;font-size:12px;letter-spacing:-.5px}.wide #modes,.wide #kinds{flex-direction:column}
 .wide #dpad{flex-wrap:wrap}.phone.wide #dpad button{flex:1 0 40%;min-height:min(84px,var(--h)*.23);min-width:0;font-size:20px}.phone.wide:has(#swing[hidden]) #steal{grid-area:5/3;margin-bottom:8px;min-height:min(84px,var(--h)*.27)}.phone.wide #dpad [data-key=ArrowUp]{order:-1;flex-basis:100%;min-height:min(46px,var(--h)*.145)}.phone.wide #dpad [data-key=ArrowDown]{order:2;flex-basis:100%;min-height:min(46px,var(--h)*.145)}
 .phone.wide #steal{grid-area:4/3;align-self:end;min-height:min(54px,var(--h)*.17)}.phone.wide #swing{grid-area:5/3;min-height:min(84px,var(--h)*.27)}.wide #dpad,.wide #kinds,.wide #swing{margin-bottom:8px}
+/* PC에서 크게 보기 */
+.phone.wide.desk{padding:0 12px;gap:10px 12px}.desk.wide .tube{width:calc(min(var(--h),(var(--w) - 340px)*.75)*4/3);align-self:center}
+.phone.wide.desk #tabs{padding-top:12px}.desk.wide #tabs>*,.phone.wide.desk .brand button{min-height:46px;font-size:16px}.phone.wide.desk .brand{padding-top:12px;gap:8px}
+.phone.wide.desk #tab-home{padding:0 12px}.phone.wide.desk .lv button{min-height:46px;font-size:15px;letter-spacing:0}.phone.wide.desk #tactics button,.phone.wide.desk #uni{min-height:min(76px,var(--h)*.1);font-size:18px}.phone.wide.desk #dpad button{font-size:24px;min-height:min(90px,var(--h)*.11)}
+.phone.wide.desk #steal{min-height:min(90px,var(--h)*.12);font-size:20px}.phone.wide.desk #swing{min-height:min(150px,var(--h)*.18);font-size:22px}.desk #dpad,.desk #kinds,.desk #swing,.desk #tactics,.desk #uni{margin-bottom:14px!important}
 </style></head>
 <body>
 <nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
@@ -575,8 +580,8 @@ let big = false;
 function spot(e) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; return unbend(...(document.body.classList.contains('turn') ? [y * W, (1 - x) * H] : [x * W, y * H])); }
 function fit() {
   const phone = Math.min(innerWidth, innerHeight) <= 500 && (innerWidth <= 500 || navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches || /Android|iPhone|Mobile/i.test(navigator.userAgent)), on = phone && sport !== 'home', flat = innerWidth > innerHeight, k = document.body.classList;
-  k.toggle('phone', phone); k.toggle('ingame', on); k.toggle('wide', on && (flat || big)); k.toggle('turn', on && big && !flat); $('big').textContent = big ? '작게 보기' : '크게 보기';
-  $('big').hidden = !big && (flat ? !document.fullscreenEnabled : !document.fullscreenEnabled && (innerHeight - 228) < innerWidth * 1.08);  // 눌러도 안 커지는 화면에서는 숨김
+  const desk = !phone && big && sport !== 'home'; k.toggle('desk', desk); k.toggle('phone', phone || desk); k.toggle('ingame', on || desk); k.toggle('wide', desk ? flat : on && (flat || big)); k.toggle('turn', on && big && !flat); $('big').textContent = big ? '작게 보기' : '크게 보기';
+  $('big').title = phone ? '' : 'Z 키를 눌러도 돼요'; $('big').hidden = phone && !big && (flat ? !document.fullscreenEnabled : !document.fullscreenEnabled && (innerHeight - 228) < innerWidth * 1.08);  // 눌러도 안 커지는 화면에서는 숨김
 }
 async function setBig(on) {
   big = on; fit(); held.clear();
@@ -591,7 +596,8 @@ function toggleMute() { muted = !muted; $('mute').textContent = muted ? '소리 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey || sport === 'home' || e.target.tagName === 'SELECT') return;
   const ball = sport === 'baseball', menu = ball ? g.mode === 'title' || g.mode === 'over' : play[sport].mode !== 'play';
-  if (e.code === 'Escape') return visit('home');
+  if (e.code === 'KeyZ') { if (!e.repeat) setBig(!big); return; }
+  if (e.code === 'Escape') return big ? setBig(false) : visit('home');
   const key = code(e); if (ball && g.mode === 'team' && /^(Arrow|Key[BE])/.test(key)) { e.preventDefault(); return teamKey(key); }
   if (key.startsWith('Arrow')) { e.preventDefault(); held.add(key); if (!ball && !e.repeat) tapKey(key); }
   if (key === 'Space') held.add(key);

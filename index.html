@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>방과후 올림픽</title>
-<meta name="claude:search" content="90년대 도트 그래픽 스타일의 스포츠 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 천 가지가 넘고, 블록을 캐고 쌓는 블록 나라도 있으며 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트, 희생타, 견제구가 있고 프로야구 10개 팀 색 유니폼과 홈구장 9곳을 고르는 3회 경기다. Retro pixel-art multi-sport arcade games portal, summer and winter games collection.">
+<title>방과후 올림픽 - 그 시절 추억의 게임</title>
+<meta name="description" content="무궁화꽃이 피었습니다, 제기차기, 알까기, 벽돌깨기까지. 학교 끝나고 하던 골목 놀이와 오락실 게임을 설치 없이 바로 즐겨 보세요.">
+<meta name="claude:search" content="어른들을 위한 추억의 게임 모음. 90년대 도트 그래픽 스타일의 스포츠 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 천 가지가 넘고, 블록을 캐고 쌓는 블록 나라도 있으며 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트, 희생타, 견제구가 있고 프로야구 10개 팀 색 유니폼과 홈구장 9곳을 고르는 3회 경기다. Retro pixel-art multi-sport arcade games portal, summer and winter games collection.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -128,7 +129,7 @@ html:has(.wide){overflow:hidden}
       <button data-kind="fast">1 직구</button><button data-kind="slow">2 느린공</button><button data-kind="curve">3 커브</button>
     </div>
     <div class="lv" id="levels" role="group" aria-label="난이도">
-      <button data-lv="0">1학년</button><button data-lv="1">3학년</button><button data-lv="2">6학년</button>
+      <button data-lv="0">쉬움</button><button data-lv="1">보통</button><button data-lv="2">어려움</button>
     </div>
     <div class="lv" id="dpad" role="group" aria-label="방향" hidden>
       <button data-key="ArrowLeft" aria-label="왼쪽">◀</button><button data-key="ArrowUp" aria-label="위">▲</button><button data-key="ArrowDown" aria-label="아래">▼</button><button data-key="ArrowRight" aria-label="오른쪽">▶</button>
@@ -145,9 +146,9 @@ html:has(.wide){overflow:hidden}
 {
 /* ───────── 조절하기 쉬운 값 ───────── */
 const LEVELS = [
-  { name: '1학년', time: 1.35, window: 1.9 },   // time: 공이 오는 시간(초), window: 클수록 치기 쉬움
-  { name: '3학년', time: 1.05, window: 1.15 },
-  { name: '6학년', time: 0.8,  window: 0.8 },
+  { name: '쉬움', time: 1.35, window: 1.9 },   // time: 공이 오는 시간(초), window: 클수록 치기 쉬움
+  { name: '보통', time: 1.05, window: 1.15 },
+  { name: '어려움', time: 0.8,  window: 0.8 },
 ];
 const INNINGS = 3;         // 공수교대 경기의 회 수
 const RUN_LIMIT = 5;       // 한 공격에서 이만큼 점수가 나면 공수교대
@@ -279,7 +280,7 @@ const HELP = {
   bat: '공이 네모 칸에 들어오는 순간 빨간 버튼, 화면 터치, 스페이스바로 휘둘러요. 빠지는 공은 참으면 볼!\n도루(E): 투수가 던지는 순간 뛰어요. 너무 빠르면 견제에 걸려요.\n번트(B): 공을 살짝 굴려 주자를 한 베이스 보내요. 가끔은 번트 안타로 나도 살아요!\n희생타(F): 공을 멀리 띄워 2루나 3루 주자를 보내요. 나는 아웃!',
   pitch: '던지기: 방향키나 화면 터치로 던질 곳을 정하고 빨간 버튼! 게이지가 가운데 올 때 한 번 더 눌러요.\n견제구(E): 주자 머리 위에 빨간 느낌표가 뜨면 얼른 눌러요. 주자를 직접 눌러도 돼요.\n도루: 주자가 뛸 것 같으면 직구가 잡기 쉬워요.',
   team: '마음에 드는 유니폼을 눌러요. 화면 위의 "상대"를 누르면 상대 팀을, "구장"을 누르면 경기장을 고를 수 있어요. 경기장은 우리 팀 홈구장으로 저절로 바뀌어요.\n키보드: 화살표로 고르고 E는 옷 색, B는 위쪽 칸 넘기기, 스페이스바는 끝내기.',
-  match: '3회 동안 번갈아 치고 던져요. 이기면 1학년 동, 3학년 은, 6학년 금메달! 3아웃이 되거나 한 번에 5점을 내면 공수교대! 학년은 경기 중에도 바꿀 수 있어요.',
+  match: '3회 동안 번갈아 치고 던져요. 이기면 쉬움 동, 보통 은, 어려움 금메달! 3아웃이 되거나 한 번에 5점을 내면 공수교대! 난이도는 경기 중에도 바꿀 수 있어요.',
   solo: '3아웃이 될 때까지 쳐서 최고 기록에 도전하세요.',
 };
 const SWAP = [['위쪽 화살표(W, 빨간 버튼)로', '빨간 버튼으로'], ['위쪽 키(점프 버튼)로', '점프 버튼으로'], ['스페이스바(쿵 버튼)는', '쿵 버튼은'], ['스페이스바(빨간 버튼)로', '빨간 버튼으로'], ['스페이스바(빨간 버튼)를', '빨간 버튼을'], ['(스페이스바, 빨간 버튼)', '(빨간 버튼)'], ['(E 키, 노란 버튼)', '(노란 버튼)'], ['빨간 버튼이나 스페이스바를', '빨간 버튼을'], ['스페이스바나 빨간 버튼', '빨간 버튼'], ['빨간 버튼, 스페이스바, 화면 터치', '빨간 버튼이나 화면 터치'], ['빨간 버튼, 화면 터치, 스페이스바로', '빨간 버튼이나 화면 터치로'], ['마우스로 조준해 누르거나 화면의', '화면의'], ['왼쪽, 오른쪽 방향키(WASD)나 아래 화살표 버튼', '왼쪽, 오른쪽 화살표 버튼'], ['좌우 방향키(WASD)나', '◀ ▶ 버튼이나'], ['방향키(WASD)로', '화살표 버튼으로'], ['방향키나 화면 터치로', '화면 터치로']];
@@ -1034,7 +1035,7 @@ const MINI = {
   /* ───── 양궁 ───── */
   archery: {
     name: '양궁', rule: '6발을 쏴서 60점 만점',
-    help: '조준점이 과녁 가운데를 지날 때 누르세요. 숨을 고르면 흔들림이 줄어요. 3학년부터는 바람이 불어 화살이 화살표 쪽으로 밀려요.',
+    help: '조준점이 과녁 가운데를 지날 때 누르세요. 숨을 고르면 흔들림이 줄어요. 보통부터는 바람이 불어 화살이 화살표 쪽으로 밀려요.',
     label: m => m.st === 'aim' ? '쏘기!' : '날아가는 중',
     reset(m) { Object.assign(m, { st: 'aim', marks: [], pts: [], t: 0 }); this.next(m); },
     next(m) { m.ph = rnd(0, 6); m.wind = g.lv ? pick([-1, 1]) * rnd(...[[4, 10], [8, 18]][g.lv - 1]) : 0; m.st = 'aim'; m.t = 0; },
@@ -1118,7 +1119,7 @@ const MINI = {
   /* ───── 볼링 ───── */
   bowling: {
     name: '볼링', rule: '5프레임, 150점 만점',
-    help: '두 번 누르세요. 첫 번째는 서는 자리, 두 번째는 굴릴 방향이에요. 1번 핀의 살짝 옆을 맞히면 잘 쓰러져요. 1학년은 도랑에 안 빠져요.',
+    help: '두 번 누르세요. 첫 번째는 서는 자리, 두 번째는 굴릴 방향이에요. 1번 핀의 살짝 옆을 맞히면 잘 쓰러져요. 쉬움에서는 도랑에 안 빠져요.',
     label: m => m.st === 'pos' ? '자리 정하기' : m.st === 'dir' ? '굴리기!' : '데굴데굴',
     at: (x, z) => { const s = 300 / (z + 4.5); return { x: 160 + x * s, y: 62 + 2.4 * s, s }; },
     rack(m) { m.pins = []; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) m.pins.push({ x: (i - r / 2) * .46, z: 10 + r * .4, hx: (i - r / 2) * .46, hz: 10 + r * .4, vx: 0, vz: 0, r: .1, m: 1, down: false }); },
@@ -1186,7 +1187,7 @@ const MINI = {
   /* ───── 농구 ───── */
   basketball: {
     name: '농구', rule: '8번 던져 20점 만점, 먼 곳은 3점',
-    help: '힘 막대가 알맞은 곳에 왔을 때 누르세요. 골대에서 멀수록 더 세게 던져야 해요. 6학년은 초록 칸이 보이지 않아요.',
+    help: '힘 막대가 알맞은 곳에 왔을 때 누르세요. 골대에서 멀수록 더 세게 던져야 해요. 어려움에서는 초록 칸이 보이지 않아요.',
     label: m => m.st === 'aim' ? '던지기!' : '들어가라!',
     spots: [182, 84, 150, 62, 168, 44, 126, 74],
     reset(m) { Object.assign(m, { n: 0, pts: 0, made: 0 }); this.next(m); },
@@ -2177,7 +2178,7 @@ gen('land', '오락실', '착륙하기', ['달 착륙선|🚀 🌕|space', '열�
 
 gen('line', '두뇌', '한 줄 놓기', ['사목|🔴 🟡|room', '오목|⚫ ⚪|sunset', '삼목|❌ ⭕|sky'],
   [['', '네 개를 먼저 이으면 이겨요', { w: 7, h: 6, n: 4, drop: 1, s: 32 }], ['다섯 줄', '다섯 개를 먼저 이으면 이겨요', { w: 10, h: 10, n: 5, s: 20 }], ['세 줄 · 세 판', '세 판을 겨뤄요', { w: 3, h: 3, n: 3, s: 62, games: 3 }]], {
-    ...CELLS, help: '컴퓨터와 번갈아 놓아요. 먼저 한 줄로 이으면 이겨요. 이기면 금메달, 비기면 은메달! 학년이 오를수록 컴퓨터가 똑똑해져요.', label: () => '놓기',
+    ...CELLS, help: '컴퓨터와 번갈아 놓아요. 먼저 한 줄로 이으면 이겨요. 이기면 금메달, 비기면 은메달! 난이도가 오를수록 컴퓨터가 똑똑해져요.', label: () => '놓기',
     init(m) { m.n = 0; m.win = 0; m.tie = 0; this.fresh(m); }, fresh(m) { const o = this.O; this.grid(m, o.w, o.h, o.s); m.v = Array(o.w * o.h).fill(0); m.turn = m.n % 2 ? 2 : 1; m.clk = 0; m.st = 'play'; m.last = -1; m.row = []; },
     spot(m, i) { const w = this.O.w; if (!this.O.drop) return m.v[i] ? -1 : i; for (let y = this.O.h - 1; y >= 0; y--) if (!m.v[y * w + i % w]) return y * w + i % w; return -1; },
     len(m, i, who, [dx, dy]) { const { w, h } = this.O, row = [i]; let open = 0; for (const s of [1, -1]) { let x = i % w + dx * s, y = Math.floor(i / w) + dy * s; while (x >= 0 && y >= 0 && x < w && y < h && m.v[y * w + x] === who) { row.push(y * w + x); x += dx * s; y += dy * s; } if (x >= 0 && y >= 0 && x < w && y < h && !m.v[y * w + x]) open++; } return { row, open }; },
@@ -2192,7 +2193,7 @@ gen('line', '두뇌', '한 줄 놓기', ['사목|🔴 🟡|room', '오목|⚫ �
 
 gen('order', '순발력', '차례로 누르기', ['숫자 순서대로|🔢|court', '거꾸로 세기|🚀|space', '스물다섯 칸|🐝|sky'],
   [['', '1부터 16까지 빨리 눌러요', { n: 4 }], ['카운트다운', '16부터 1까지 거꾸로 눌러요', { n: 4, back: 1, goal: [72, 58, 35] }], ['5×5', '1부터 25까지 빨리 눌러요', { n: 5, goal: [58, 38, 10] }]], {
-    ...CELLS, goal: [76, 62, 40], help: '순서대로 빨리 누르세요. 1초마다 1점씩 줄고, 틀리면 2점이 줄어요. 6학년은 누른 숫자가 사라지지 않아요.', label: () => '누르기',
+    ...CELLS, goal: [76, 62, 40], help: '순서대로 빨리 누르세요. 1초마다 1점씩 줄고, 틀리면 2점이 줄어요. 어려움에서는 누른 숫자가 사라지지 않아요.', label: () => '누르기',
     init(m) { const n = this.O.n; this.grid(m, n, n, n > 4 ? 40 : 49); m.v = shuffle(range(n * n).map(i => i + 1)); m.k = this.O.back ? n * n : 1; m.pen = 0; m.clk = 0; m.score = 100; },
     did(m, v) { return this.O.back ? v > m.k : v < m.k; }, tap(m, i) { const [x, y] = this.at(m, i), v = m.v[i]; if (this.did(m, v)) return; if (v !== m.k) { m.pen += 2; return hurt(m, x + 20, y + 10, '-2'); } beep(400 + 25 * v, 0, .06); m.k += this.O.back ? -1 : 1; if (m.k < 1 || m.k > m.v.length) { sfx.good(); end(m); } },
     tick(m, dt) { m.clk += dt; m.score = Math.max(0, Math.round(100 - m.clk - m.pen)); if (!m.score) end(m); }, hud: m => `다음 ${clamp(m.k, 1, m.v.length)} · ${m.score}점`,
@@ -2511,7 +2512,7 @@ function make(id, round, i, theme, key) {
   const pool = Object.keys(MODS).filter(k => fits(id, k)), mod = round ? pool[(kinds.indexOf(id) + round - 1) % pool.length] : '', speed = mod === 'fast' ? 1.35 : mod === 'slow' ? .72 : 1;
   Object.assign(G, { name: mod ? `${MODS[mod][0]} ${base}` : base, base, mod, rule, twist, O, T: pics.split(' '), bg: back2, gen: id, unit: O.unit || E.unit }); if (O.pad) G.pad = O.pad.length ? O.pad : null; const goal = O.goal || E.goal;
   Object.defineProperty(G, 'goal', { get: () => goal && g.lv === 0 ? goal.map((v, j) => Math.max(1, Math.round(v * [.75, .7, .6][j]))) : goal });  // 1학년은 메달을 더 쉽게 받음
-  G.help = spare(E, E.help) + (E.again ? ' 1학년은 두 번 더 이어서 해요.' : ''); G.hardness = Math.min(3, (i ? 2 : 1) + (!mod || ['slow', 'snow', 'mono'].includes(mod) ? 0 : 1));
+  G.help = spare(E, E.help) + (E.again ? ' 쉬움에서는 두 번 더 이어서 해요.' : ''); G.hardness = Math.min(3, (i ? 2 : 1) + (!mod || ['slow', 'snow', 'mono'].includes(mod) ? 0 : 1));
   G.reset = m => { Object.assign(m, { score: 0, left: 0, lives: 0, inv: 0, fx: [], x: 160, y: 200, tx: null, ty: null, cur: -1, aim: null }); G.init(m); if (g.lv === 0 && m.lives) m.lives += 2; m.spare = E.again && g.lv === 0 ? 2 : 0; };  // 1학년은 기회를 두 번 더 줌
   G.update = (m, dt) => { if (speed !== 1) { m.t += dt * (speed - 1); dt *= speed; } for (const f of m.fx) { f.t -= dt; f.y -= 22 * dt; } m.fx = m.fx.filter(f => f.t > 0); G.tick(m, dt); };
   G.draw = m => { c.imageSmoothingEnabled = false; G.paint(m); for (const f of m.fx) text(f.s, f.x, f.y - 10, 12, f.col, 'center', '#2a1c1a'); if (mod) bend(mod, m.mode === 'play'); };
@@ -2699,7 +2700,7 @@ MINI.craft = (() => {
 
   const G = {
     solo: 1, cat: '오락실', wide: 1, name: '블록 나라', rule: '캐고, 만들고, 집을 지어요', hardness: 1, tag: '마크 마인 크래프트 블록 건축 집짓기', grab: true, hover: true, pad: ['ArrowLeft', 'ArrowRight'], altLabel: '만들기', label: () => '점프',
-    help: '블록을 누르면 캐고, 빈 곳을 누르면 아래에서 고른 블록을 놓아요.\n나무를 캐서 판자를 만들고, 만들기에서 곡괭이를 만들어요.\n양을 누르면 양털을 얻어요. 밤에는 침대를 눌러 자요.\n컴퓨터에서는 ◀ ▶(A, D)로 걷고 스페이스바로 점프, E는 만들기, 숫자 1~8은 블록 고르기예요.\n1학년은 괴물이 없어요. 세상은 이 기기에 저절로 저장돼요.',
+    help: '블록을 누르면 캐고, 빈 곳을 누르면 아래에서 고른 블록을 놓아요.\n나무를 캐서 판자를 만들고, 만들기에서 곡괭이를 만들어요.\n양을 누르면 양털을 얻어요. 밤에는 침대를 눌러 자요.\n컴퓨터에서는 ◀ ▶(A, D)로 걷고 스페이스바로 점프, E는 만들기, 숫자 1~8은 블록 고르기예요.\n쉬움에서는 괴물이 없어요. 세상은 이 기기에 저절로 저장돼요.',
     jobs: JOBS, B, at, world, light, save, load, down, dig, place, craft, harm, KEY,
     reset(m) { Object.assign(m, { menu: '', mine: null, dust: [], fly: [], boom: [], note: null, party: null, swing: 0, safe: 0, fade: 0, shake: 0, sure: false, last: null, ptr: null, saveT: 0, grow: 0, spawn: 3, cam: null, lastTap: null }); if (!m.w && !load(m)) world(m); if (m.mode === 'play') m.begun = true; },
     hud: m => { if (m.free) return '무한 블록으로 마음껏 지어요'; const i = job(m); if (i < 0) return '할 일을 모두 끝냈어요! 이제 마음대로!'; const [n, k, need] = JOBS[i]; return `할 일 ${m.got.length + 1}: ${n}` + (need > 1 ? ` (${Math.min(need, m.count[k] || 0)}/${need})` : ''); },
@@ -2830,7 +2831,7 @@ for (const [key, id, i, th] of [['goal-keeper', 'goalie', 0], ['fence', 'fencing
 /* ───── 메달과 기록 ───── */
 const SPORTS = { baseball: '야구', ...Object.fromEntries(Object.entries(MINI).map(([k, v]) => [k, v.name])) };
 const MEDAL = ['', '동메달', '은메달', '금메달'], MEDAL_COL = ['#46506a', '#d08a4a', '#d5dae4', '#ffd84a'];
-let medals = {}; try { medals = JSON.parse(localStorage.getItem('olympic-records')) || {}; } catch {}
+let medals = {}; try { medals = JSON.parse(localStorage.getItem('olympic-records')) || {}; for (const k in medals) medals[k].label = String(medals[k].label).replace(/^[136]학년/, s => ({ 1: '쉬움', 3: '보통', 6: '어려움' })[s[0]]); } catch {}  // 예전 기록의 학년 이름을 지금 난이도 이름으로 보여 줌
 function award(key, value, label, medal) {  // 종목마다 가장 좋은 기록과 메달을 남김
   const old = medals[key], fresh = !old || value > old.value;
   medals[key] = { value: fresh ? value : old.value, label: fresh ? label : old.label, medal: Math.max(medal, old ? old.medal : 0) };
@@ -2862,7 +2863,7 @@ function drawMini() {
     text(nm, 160, 52, nm.length > 7 ? 24 : nm.length > 4 ? 36 : 48, '#ffd84a', 'center', '#a3251a'); panel(50, 132, 220, 66); text(G.rule, 160, 140, 12, '#fff', 'center'); text(`◀ ${LEVELS[g.lv].name} ▶`, 160, 157, 12, '#b8c4dc', 'center'); if (blink) text('눌러서 시작!', 160, 177, 12, '#ffd84a', 'center');
   } else if (m.mode === 'over') {
     const r = m.result; panel(56, 50, 208, 142); if (!G.arcade) drawMedal(160, 82, 11, r.medal); text(G.arcade ? '게임 끝!' : r.medal ? `${MEDAL[r.medal]}!` : '다음엔 메달!', 160, 98, 24, '#ffd84a', 'center'); text(r.label, 160, 128, 12, '#fff', 'center');
-    text(!r.medal && !G.arcade ? '잘했어요! 한 번 더 해 봐요' : r.fresh ? '최고 기록을 세웠어요!' : `최고 기록 ${medals[sport].label}`, 160, 146, 12, '#b8c4dc', 'center'); if (blink) text('눌러서 다시 하기', 160, 170, 12, '#ffd84a', 'center');
+    text(!r.medal && !G.arcade ? '아깝네요! 한 판 더?' : r.fresh ? '최고 기록을 세웠어요!' : `최고 기록 ${medals[sport].label}`, 160, 146, 12, '#b8c4dc', 'center'); if (blink) text('눌러서 다시 하기', 160, 170, 12, '#ffd84a', 'center');
   }
 }
 
@@ -2879,9 +2880,14 @@ const HALL = [  // 홈에 펼쳐 놓는 스포츠
   ['힘과 겨루기', ['boxing', 'fence', 'lifting', 'tug-1', 'tug-2', 'armwrestle', 'balance-2', 'keep-1', 'shuttle']],
   ['과녁 맞히기', ['archery', 'shooting', 'darts', 'clay']],
 ].map(([t, a]) => [t, a.filter(k => SPORTS[k])]), ALL = HALL.flatMap(h => h[1]), WILD = ['throw', 'run', 'rally', 'putt', 'balance', 'slalom', 'rope', 'tug', 'keep'];  // 물구나무, 번개 같은 특별 규칙 스포츠 묶음
-const EASY = ['baseball', 'soccer', 'goal-keeper', 'bowling', 'basketball', 'archery', 'sprint', 'rally-1', 'putt-1', 'slalom-1', 'high-jump', 'fence', 'swimming', 'craft'], HARD = ['', '쉬움', '보통', '어려움'];
+const RETRO = [  // 첫 화면에 펼쳐 놓는 추억의 대표 게임
+  ['해 질 때까지 골목에서', ['still-1', 'keep-1', 'sling-1', 'putt-3', 'tug-1', 'rope-1', 'throw-3', 'throw-2', 'ladder-1', 'catch-1']],
+  ['동전 쥐고 달려간 오락실', ['blocks', 'galaxy', 'bubble', 'brick-1', 'dodge-1', 'snake-1', 'cross-1', 'road-1', 'crane-1', 'whack-1']],
+  ['체육 시간과 운동회', ['baseball', 'sprint', 'dodgeball', 'soccer', 'tug-2', 'armwrestle', 'pingpong', 'longjump']],
+].map(([t, a]) => [t, a.filter(k => SPORTS[k])]), BEST = RETRO.flatMap(h => h[1]);
+const EASY = ['still-1', 'keep-1', 'putt-3', 'sling-1', 'blocks', 'brick-1', 'galaxy', 'dodge-1', 'crane-1', 'whack-1', 'baseball', 'sprint', 'dodgeball', 'armwrestle'], HARD = ['', '쉬움', '보통', '어려움'];
 let favs = []; try { favs = (JSON.parse(localStorage.getItem('olympic-favs')) || []).filter(k => SPORTS[k]); } catch {}
-let cat = 'sports', fam = '', list = ALL, grouped = false, shown = 60;  // 첫 화면은 스포츠
+let cat = 'best', fam = '', list = BEST, grouped = false, shown = 60;  // 첫 화면은 추억의 대표 게임
 const drawn = new Set(), seen = new Set();
 function drawCard(id) {  // 카드 그림은 실제 게임 화면을 그대로 옮겨 그림
   const el = $('card-' + id), k = FAMS[id] ? FAMS[id][0] : id; drawn.add(id); if (!el) return;
@@ -2900,8 +2906,9 @@ const gameCard = k => { const G = MINI[k], r = medals[k], h = G?.hardness || 1; 
 const packCard = id => { const a = FAMS[id], n = a.filter(k => medals[k]?.medal).length; return pic(id, 'data-fam', GEN[id].kind, `${NO[a[0]]}번~${NO[a.at(-1)]}번 · ${a.length}개` + (n ? `<b>메달 ${n}개</b>` : '')) + '</div>'; };
 function showList() {  // 고른 종류와 찾는 말에 맞는 카드만 만듦
   const q = squash($('search').value), text = k => squash(SPORTS[k] + (MINI[k]?.rule || '') + (MINI[k]?.kind || '') + (MINI[k]?.tag || '') + (MINI[k]?.mod ? MODS[MINI[k].mod].join('') : '') + catOf(k)); let html;
-  grouped = !q && !fam && cat !== 'fav' && cat !== 'sports'; $('back').hidden = !fam || !!q; $('famname').textContent = fam && !q ? GEN[fam].kind : '';
+  grouped = !q && !fam && cat !== 'fav' && cat !== 'sports' && cat !== 'best'; $('back').hidden = !fam || !!q; $('famname').textContent = fam && !q ? GEN[fam].kind : '';
   if (grouped) { const ks = cat === 'all' ? ORDER : ORDER.filter(k => catOf(k) === cat), ids = [...new Set(ks.map(k => famOf(k) || k))]; list = ks; html = ids.map(i => FAMS[i] ? packCard(i) : gameCard(i)); $('more').hidden = true; }
+  else if (!q && !fam && cat === 'best') { list = BEST; html = RETRO.flatMap(([t, a]) => [`<h3>${t}</h3>`, ...a.map(gameCard)]); $('more').hidden = true; }
   else if (!q && !fam && cat === 'sports') { list = ALL; html = [...HALL.flatMap(([t, a]) => [`<h3>${t}</h3>`, ...a.map(gameCard)]), '<h3>거꾸로, 번개, 구름… 특별 규칙 스포츠</h3>', ...WILD.map(packCard)]; $('more').hidden = true; }
   else { const no = /^\d+번?$/.test(q) ? parseInt(q) : 0; list = q ? ORDER.filter(k => NO[k] === no || text(k).includes(q)).sort((a, b) => (NO[b] === no) - (NO[a] === no) || squash(SPORTS[b]).includes(q) - squash(SPORTS[a]).includes(q)) : fam ? FAMS[fam] : favs; html = list.slice(0, shown).map(gameCard); $('more').hidden = list.length <= shown; $('more').textContent = `더 보기 (${list.length - shown}개 남음)`; }
   watch.disconnect(); seen.clear(); drawn.clear(); $('cards').innerHTML = html.join(''); document.querySelectorAll('.card').forEach(el => watch.observe(el));
@@ -2929,8 +2936,8 @@ let top0 = 0;  // 게임을 하고 돌아오면 보던 자리로
 $('pick').addEventListener('change', e => { e.target.value === 'home' ? goHome() : visit(e.target.value); e.target.blur(); });
 const jump = d => { const a = sport === 'home' ? EASY : near(), i = a.indexOf(sport); visit(a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length]); };  // 홈에서 고른 묶음 안에서 넘어감
 for (const [id, d] of [['prev', -1], ['nextgame', 1]]) $(id).addEventListener('click', e => { jump(d); if (e.detail) e.currentTarget.blur(); });
-$('intro').textContent = `스포츠 ${ALL.length}종목! 그림을 눌러 골라 보세요`;
-$('cats').innerHTML = [['sports', '스포츠'], ['fav', '']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}">${t}</button>`).join('') + '<button data-go="craft" id="cat-craft">새 게임! 블록 나라</button>' + [...CATS.slice(1).map(t => [t, t]), ['all', '전부 보기']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}" class="sub">${t}</button>`).join('');
+$('intro').textContent = '가방 던져 놓고 뛰어나가던 그 시절, 그 게임들';
+$('cats').innerHTML = [['best', '그 시절 대표작'], ['fav', '']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}">${t}</button>`).join('') + [['추억의 놀이', '추억의 놀이'], ['오락실', '오락실'], ['sports', '스포츠'], ['두뇌', '두뇌'], ['순발력', '순발력'], ['all', '전부 보기']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}" class="sub">${t}</button>`).join('') + '<button data-go="craft" id="cat-craft">블록 나라</button>';
 const look = (a, b) => { cat = a; fam = b; shown = 60; $('search').value = ''; showList(); scrollTo(0, 0); };
 let from = 0; $('home').addEventListener('click', e => {  // 카드는 그때그때 새로 만들어서 한곳에서 받음
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
@@ -2939,7 +2946,7 @@ let from = 0; $('home').addEventListener('click', e => {  // 카드는 그때그
 $('back').addEventListener('click', () => { if (history.state?.fam) return history.back(); look(cat, ''); scrollTo(0, from); }); $('more').addEventListener('click', () => { shown += 60; showList(); });
 $('fav').addEventListener('click', e => { toggleFav(sport); if (e.detail) e.currentTarget.blur(); });
 $('search').addEventListener('input', () => { shown = 60; showList(); }); $('any').addEventListener('click', () => { const a = list.filter(k => (MINI[k]?.hardness || 1) < 3); visit(pick(a.length ? a : list.length ? list : EASY)); });
-$('tab-home').addEventListener('click', e => { if (sport === 'home') { look('sports', ''); try { history.replaceState(null, '', urlOf('home')); } catch {} } else goHome(); if (e.detail) e.currentTarget.blur(); });
+$('tab-home').addEventListener('click', e => { if (sport === 'home') { look('best', ''); try { history.replaceState(null, '', urlOf('home')); } catch {} } else goHome(); if (e.detail) e.currentTarget.blur(); });
 try { history.scrollRestoration = 'manual'; } catch {}
 let leaving = 0;
 function goHome() {  // 홈 버튼과 Esc도 뒤로 가기와 같은 길로 돌아감

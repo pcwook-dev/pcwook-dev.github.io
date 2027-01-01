@@ -46,7 +46,7 @@ button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid
 #cats{display:flex;flex-wrap:wrap;gap:6px}#cats button{background:#9c3a05;color:#fff;border-radius:22px;padding:0 14px}#cats button[aria-pressed=true]{background:#ffd84a;color:#2b2420}#none{color:#fff;margin:20px 0;text-align:center}
 .pad p{margin:0;flex-basis:100%;font-size:15px;line-height:1.6;color:#e6eaf2;white-space:pre-line;word-break:keep-all}
 #bar{display:flex;align-items:center;gap:12px;color:#fff}#bar:not(:has(#back:not([hidden]))){display:none}#back{background:#ffd84a;color:#2b2420;border-radius:12px;padding:0 18px;min-height:48px;font-size:17px}#famname{font-size:22px}#more{background:#ffd84a;border-radius:14px;min-height:56px;font-size:17px}
-.pack .go{box-shadow:inset 0 3px #f6f0e2,inset 0 -5px #b3a88f,5px 5px 0 -1px #c9bf9f,5px 11px #9c3a05}.card span b{display:block;color:#a3251a}em[data-h="1"]{background:#4cba55;color:#08240c}em[data-h="2"]{background:#8fd0f4}em[data-h="3"]{background:#e0402f;color:#fff}
+.card strong i{font-style:normal;color:#b8430a}.pack .go{box-shadow:inset 0 3px #f6f0e2,inset 0 -5px #b3a88f,5px 5px 0 -1px #c9bf9f,5px 11px #9c3a05}.card span b{display:block;color:#a3251a}em[data-h="1"]{background:#4cba55;color:#08240c}em[data-h="2"]{background:#8fd0f4}em[data-h="3"]{background:#e0402f;color:#fff}
 /* 휴대폰 전용. phone: 휴대폰, ingame: 게임 중, wide: 가로 배치, turn: 세로로 든 채 화면만 눕힘 (클래스는 fit()이 붙임) */
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#swing,#steal{touch-action:none}
@@ -75,7 +75,7 @@ html:has(.wide){overflow:hidden}
 <nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
 <main id="home">
   <header><div><h1>방과후 올림픽</h1><p id="intro"></p></div><p id="tally"></p></header>
-  <div id="find"><input id="search" type="search" placeholder="게임 찾기" aria-label="게임 찾기" autocomplete="off"><button id="any">아무거나 하기</button></div>
+  <div id="find"><input id="search" type="search" placeholder="이름이나 번호" aria-label="게임 찾기" autocomplete="off"><button id="any">아무거나 하기</button></div>
   <div id="cats" role="group" aria-label="게임 종류"></div>
   <div id="bar"><button id="back" hidden>◀ 뒤로</button><h2 id="famname"></h2></div>
   <div id="cards" class="grid"></div><button id="more" hidden></button><p id="none" hidden></p>
@@ -2251,7 +2251,7 @@ function miniControls() {
 function drawMedal(x, y, r, n) { line(x - r, y - r * 2, x, y - r * .6, r * .5, '#e0402f'); line(x + r, y - r * 2, x, y - r * .6, r * .5, '#3559b8'); disc(x, y, r + 1, '#2a1c1a'); disc(x, y, r, MEDAL_COL[n]); disc(x - r * .3, y - r * .3, r * .3, '#fff'); }
 function drawMini() {
   const G = MINI[sport], m = play[sport]; c = screen; c.setTransform(1, 0, 0, 1, 0, 0); G.draw(m);
-  R(0, 0, W, 19, '#1b2130'); R(0, 19, W, 1, '#ffd84a'); if (!G.gen || m.mode === 'title') text(G.name, 6, 4, 12, '#ffd84a'); if (m.mode !== 'title') text(G.hud(m) + (G.again && m.spare ? ` · 기회 ${m.spare + 1}` : ''), G.gen ? 6 : 160, 4, 12, '#fff', G.gen ? 'left' : 'center'); text(LEVELS[g.lv].name, 314, 4, 12, '#b8c4dc', 'right');
+  R(0, 0, W, 19, '#1b2130'); R(0, 19, W, 1, '#ffd84a'); if (!G.gen || m.mode === 'title') text(`${NO[sport]}번 ${G.name}`, 6, 4, 12, '#ffd84a'); if (m.mode !== 'title') text(G.hud(m) + (G.again && m.spare ? ` · 기회 ${m.spare + 1}` : ''), G.gen ? 6 : 160, 4, 12, '#fff', G.gen ? 'left' : 'center'); text(LEVELS[g.lv].name, 314, 4, 12, '#b8c4dc', 'right');
   const blink = calm || Math.floor(g.clock * 2) % 2 === 0;
   if (m.mode === 'title') {
     const nm = G.base || G.name; if (G.mod) { text(`★ ${MODS[G.mod][0]} 규칙 ★`, 160, 30, 12, '#8fe0ff', 'center', '#1b2130'); text(MODS[G.mod][1], 160, 112, 12, '#fff', 'center', '#1b2130'); }
@@ -2266,6 +2266,7 @@ function drawMini() {
 const CATS = ['스포츠', '오락실', '추억의 놀이', '두뇌', '순발력'], retro = k => !!(MINI[k] && MINI[k].arcade), catOf = k => MINI[k]?.gen ? MINI[k].cat : (retro(k) ? '오락실' : '스포츠');
 const ORDER = CATS.flatMap(t => Object.keys(SPORTS).filter(k => catOf(k) === t));
 const FAMS = {}; for (const k of ORDER) { const id = MINI[k]?.gen; if (id) (FAMS[id] ||= []).push(k); } for (const id in FAMS) FAMS[id].sort((a, b) => MINI[a].hardness - MINI[b].hardness);  // 쉬운 것부터
+const NO = {}; { let n = 0; for (const id of new Set(ORDER.map(k => MINI[k]?.gen || k))) for (const k of FAMS[id] || [id]) NO[k] = ++n; }  // 게임 번호. 홈에 보이는 순서
 const EASY = ['whack-1', 'catch-1', 'pairs-1', 'slice-1', 'blocks', 'bobble-1', 'run-1', 'cook-1', 'sling-1', 'odd-1', 'leap-1', 'rhythm-1', 'quiz-1', 'knife-1', 'bubble', 'sort-1'].filter(k => SPORTS[k]), HARD = ['', '쉬움', '보통', '어려움'];
 let favs = []; try { favs = (JSON.parse(localStorage.getItem('olympic-favs')) || []).filter(k => SPORTS[k]); } catch {}
 let cat = favs.length ? 'fav' : 'all', fam = '', list = ORDER, grouped = true, shown = 60;  // 즐겨찾기가 있으면 첫 화면에 그것부터 보여 줌
@@ -2283,13 +2284,13 @@ function showRecords() { const n = [0, 0, 0, 0]; for (const k in medals) if (SPO
 const squash = s => s.toLowerCase().replace(/\s/g, '');
 const star = k => `<button class="star" data-star="${k}" aria-pressed="${favs.includes(k)}" aria-label="${SPORTS[k]} 즐겨찾기">★</button>`;
 const pic = (id, go, name, small, medal, tag) => `<div class="card${FAMS[id] ? ' pack' : ''}" data-k="${id}"><button class="go" ${go}="${id}"><canvas id="card-${id}" width="320" height="200"></canvas><strong>${name}</strong><span>${small}</span>${medal ? `<em data-m="${medal}">${MEDAL[medal]}</em>` : tag || ''}</button>`;
-const gameCard = k => { const G = MINI[k], r = medals[k], h = G?.hardness || 1; return pic(k, 'data-go', SPORTS[k], (G?.mod ? MODS[G.mod][1] : G?.rule || '3회 동안 번갈아 치고 던져요') + (r ? `<b>최고 ${r.label}</b>` : ''), r ? r.medal : 0, `<em data-h="${h}">${HARD[h]}</em>`) + star(k) + '</div>'; };
-const packCard = id => { const a = FAMS[id], n = a.filter(k => medals[k]?.medal).length; return pic(id, 'data-fam', GEN[id].kind, `게임 ${a.length}개` + (n ? `<b>메달 ${n}개</b>` : '')) + '</div>'; };
+const gameCard = k => { const G = MINI[k], r = medals[k], h = G?.hardness || 1; return pic(k, 'data-go', `<i>${NO[k]}번</i> ${SPORTS[k]}`, (G?.mod ? MODS[G.mod][1] : G?.rule || '3회 동안 번갈아 치고 던져요') + (r ? `<b>최고 ${r.label}</b>` : ''), r ? r.medal : 0, `<em data-h="${h}">${HARD[h]}</em>`) + star(k) + '</div>'; };
+const packCard = id => { const a = FAMS[id], n = a.filter(k => medals[k]?.medal).length; return pic(id, 'data-fam', GEN[id].kind, `${NO[a[0]]}번~${NO[a.at(-1)]}번 · ${a.length}개` + (n ? `<b>메달 ${n}개</b>` : '')) + '</div>'; };
 function showList() {  // 고른 종류와 찾는 말에 맞는 카드만 만듦
   const q = squash($('search').value), text = k => squash(SPORTS[k] + (MINI[k]?.rule || '') + (MINI[k]?.kind || '') + (MINI[k]?.mod ? MODS[MINI[k].mod].join('') : '') + catOf(k)); let html;
   grouped = !q && !fam && cat !== 'fav' && cat !== 'easy'; $('back').hidden = !fam || !!q; $('famname').textContent = fam && !q ? GEN[fam].kind : '';
   if (grouped) { const ks = cat === 'all' ? ORDER : ORDER.filter(k => catOf(k) === cat), ids = [...new Set(ks.map(k => MINI[k]?.gen || k))]; list = ks; html = ids.map(i => FAMS[i] ? packCard(i) : gameCard(i)); $('more').hidden = true; }
-  else { list = q ? ORDER.filter(k => text(k).includes(q)).sort((a, b) => squash(SPORTS[b]).includes(q) - squash(SPORTS[a]).includes(q)) : fam ? FAMS[fam] : cat === 'fav' ? favs : EASY; html = list.slice(0, shown).map(gameCard); $('more').hidden = list.length <= shown; $('more').textContent = `더 보기 (${list.length - shown}개 남음)`; }
+  else { const no = /^\d+번?$/.test(q) ? parseInt(q) : 0; list = q ? ORDER.filter(k => NO[k] === no || text(k).includes(q)).sort((a, b) => (NO[b] === no) - (NO[a] === no) || squash(SPORTS[b]).includes(q) - squash(SPORTS[a]).includes(q)) : fam ? FAMS[fam] : cat === 'fav' ? favs : EASY; html = list.slice(0, shown).map(gameCard); $('more').hidden = list.length <= shown; $('more').textContent = `더 보기 (${list.length - shown}개 남음)`; }
   watch.disconnect(); seen.clear(); drawn.clear(); $('cards').innerHTML = html.join(''); document.querySelectorAll('.card').forEach(el => watch.observe(el));
   document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', !q && !fam && b.dataset.cat === cat)); $('cat-fav').textContent = `★ 즐겨찾기 ${favs.length}`;
   $('none').hidden = list.length > 0; $('none').textContent = q ? '찾는 게임이 없어요. 다른 말로 찾아보세요.' : '아직 즐겨찾기가 없어요. 게임 카드의 별을 누르면 여기에 모여요.';
@@ -2297,7 +2298,7 @@ function showList() {  // 고른 종류와 찾는 말에 맞는 카드만 만듦
 const near = () => !grouped && list.includes(sport) ? list : FAMS[MINI[sport]?.gen] || ORDER.filter(k => !MINI[k]?.gen);  // 옆 게임: 보던 목록 안에서, 아니면 같은 종류 안에서
 function showStars() {
   document.querySelectorAll('[data-star]').forEach(b => b.setAttribute('aria-pressed', favs.includes(b.dataset.star))); $('fav').setAttribute('aria-pressed', favs.includes(sport)); $('cat-fav').textContent = `★ 즐겨찾기 ${favs.length}`;
-  const opt = ks => ks.map(k => `<option value="${k}">${SPORTS[k]}</option>`).join(''), a = sport === 'home' ? EASY : near();
+  const opt = ks => ks.map(k => `<option value="${k}">${NO[k]}. ${SPORTS[k]}</option>`).join(''), a = sport === 'home' ? EASY : near();
   $('pick').innerHTML = '<option value="home">게임 고르기</option>' + `<optgroup label="${sport === 'home' ? '처음이면 이 게임' : '비슷한 게임'}">${opt(a)}</optgroup>` + (favs.length ? `<optgroup label="★ 즐겨찾기">${opt(favs.filter(k => !a.includes(k)))}</optgroup>` : ''); $('pick').value = sport;
 }
 function toggleFav(k) { if (!SPORTS[k]) return; favs = favs.includes(k) ? favs.filter(q => q !== k) : [...favs, k]; try { localStorage.setItem('olympic-favs', JSON.stringify(favs)); } catch {} showStars(); if (sport === 'home' && cat === 'fav' && !fam) showList(); }
@@ -2306,7 +2307,7 @@ function visit(key) {
   sport = SPORTS[key] ? key : 'home'; ready2(sport); held.clear(); if (sport === 'home' && big) setBig(false); fit();
   $('home').hidden = sport !== 'home'; $('stage').hidden = sport === 'home';
   $('tab-home').setAttribute('aria-pressed', sport === 'home'); showStars();
-  if (sport === 'home') { showRecords(); showList(); } else { $('game').textContent = sport === 'baseball' ? '야구 · 방과후 홈런왕' : SPORTS[sport]; sport === 'baseball' ? controls() : miniControls(); }
+  if (sport === 'home') { showRecords(); showList(); } else { $('game').textContent = `${NO[sport]}번 ` + (sport === 'baseball' ? '야구 · 방과후 홈런왕' : SPORTS[sport]); sport === 'baseball' ? controls() : miniControls(); }
   try { const h = sport === 'home' ? '' : sport; if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); } catch {}
   scrollTo(0, sport === 'home' ? top0 : 0);
 }
@@ -2314,7 +2315,7 @@ let top0 = 0;  // 게임을 하고 돌아오면 보던 자리로
 $('pick').addEventListener('change', e => { visit(e.target.value); e.target.blur(); });
 const jump = d => { const a = sport === 'home' ? EASY : near(), i = a.indexOf(sport); visit(a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length]); };  // 홈에서 고른 묶음 안에서 넘어감
 for (const [id, d] of [['prev', -1], ['nextgame', 1]]) $(id).addEventListener('click', e => { jump(d); if (e.detail) e.currentTarget.blur(); });
-$('intro').textContent = `게임이 ${ORDER.length}개! 그림을 눌러 골라 보세요`;
+$('intro').textContent = `1번부터 ${ORDER.length}번까지! 그림을 눌러 골라 보세요`;
 $('cats').innerHTML = [['all', '전체'], ['easy', '처음이면 여기!'], ['fav', ''], ...CATS.map(t => [t, t])].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}">${t}</button>`).join('');
 const look = (a, b) => { cat = a; fam = b; shown = 60; $('search').value = ''; showList(); scrollTo(0, 0); };
 let from = 0; $('home').addEventListener('click', e => {  // 카드는 그때그때 새로 만들어서 한곳에서 받음
@@ -2337,7 +2338,7 @@ function start(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ sport, playing: g.mode !== 'title' && g.mode !== 'over', ...Object.fromEntries(SAVE.map(k => [k, g[k]])) }));
 document.fonts?.load('12px Galmuri11', '가').catch(() => {});
-window.game = g; g.step = update; g.steal = steal; window.sports = { MINI, play, ready: ready2, held, ORDER, press: pressMini, step: stepMini, visit, second };  // 개발자 도구에서 상태를 볼 때 사용
+window.game = g; g.step = update; g.steal = steal; window.sports = { NO, MINI, play, ready: ready2, held, ORDER, press: pressMini, step: stepMini, visit, second };  // 개발자 도구에서 상태를 볼 때 사용
 hot?.ready ? hot.ready(start) : start(hot?.data);
 }
 </script>

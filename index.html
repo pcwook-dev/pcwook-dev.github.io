@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>방과후 올림픽</title>
-<meta name="claude:search" content="90년대 도트 그래픽 스타일의 스포츠 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 천 가지가 넘고, 블록을 캐고 쌓는 블록 나라도 있으며 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트, 희생타, 견제구가 있고 프로야구 10개 팀 색 유니폼을 고르는 3회 경기다. Retro pixel-art multi-sport arcade games portal, summer and winter games collection.">
+<meta name="claude:search" content="90년대 도트 그래픽 스타일의 스포츠 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 천 가지가 넘고, 블록을 캐고 쌓는 블록 나라도 있으며 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트, 희생타, 견제구가 있고 프로야구 10개 팀 색 유니폼과 홈구장 9곳을 고르는 3회 경기다. Retro pixel-art multi-sport arcade games portal, summer and winter games collection.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -72,14 +72,18 @@ html:has(.wide){overflow:hidden}
 .phone .pad>#uni{order:-1;flex-basis:100%;min-height:52px;font-size:17px}.phone.wide #uni{grid-area:5/1;margin-bottom:8px;padding:0;min-height:min(64px,var(--h)*.2);font-size:15px}.phone .pad>#tactics{order:-1}.phone #tactics button{min-height:52px;font-size:17px}.wide #tactics{grid-area:5/1;flex-direction:column;margin-bottom:8px}.phone.wide #tactics button{min-height:min(64px,var(--h)*.2);font-size:16px}.wide #modes{grid-area:2/1}.wide #levels{grid-area:3/1}.wide #kinds,.wide #dpad{grid-area:5/1}.wide .lv{gap:4px}.phone.wide .lv button{padding:0;min-height:34px;font-size:12px;letter-spacing:-.5px}.wide #modes,.wide #kinds{flex-direction:column}
 .wide #dpad{flex-wrap:wrap}.phone.wide #dpad button{flex:1 0 40%;min-height:min(84px,var(--h)*.23);min-width:0;font-size:20px}.phone.wide:has(#swing[hidden]) #steal{grid-area:5/3;margin-bottom:8px;min-height:min(84px,var(--h)*.27)}.phone.wide #dpad [data-key=ArrowUp]{order:-1;flex-basis:100%;min-height:min(46px,var(--h)*.145)}.phone.wide #dpad [data-key=ArrowDown]{order:2;flex-basis:100%;min-height:min(46px,var(--h)*.145)}
 .phone.wide #steal{grid-area:4/3;align-self:end;min-height:min(54px,var(--h)*.17)}.phone.wide #swing{grid-area:5/3;min-height:min(84px,var(--h)*.27)}.wide #dpad,.wide #kinds,.wide #swing{margin-bottom:8px}
+#tabs{position:sticky;top:6px;z-index:5}#tabs #tab-home{background:#ffd84a;color:#2b2420;min-width:88px;min-height:52px;font-size:18px;padding:0 14px;box-shadow:inset 0 -4px #c79f1e;white-space:nowrap}#tabs button,#tabs select{min-height:52px}
+#cv.fine{image-rendering:auto}.phone .tube::after{display:none}
+.phone.ingame #tabs{position:static}.phone .lv button{min-height:46px}.phone #cats button{min-height:44px;font-size:15px}.phone.ingame .brand button{min-height:46px}
+.phone.wide.ingame #tabs{flex-wrap:wrap;gap:5px;align-content:flex-start}.phone.wide #tabs #tab-home{flex:1 0 100%;min-height:44px;font-size:17px}.phone.wide.ingame .brand button{min-height:38px}.low.phone.wide #pick,.low.phone.wide #fav{display:none}.low.phone.wide #tabs #tab-home{min-height:40px}
 /* PC에서 크게 보기 */
 .phone.wide.desk{padding:0 12px;gap:10px 12px}.desk.wide .tube{width:calc(min(var(--h),(var(--w) - 340px)*.75)*4/3);align-self:center}
 .phone.wide.desk #tabs{padding-top:12px}.desk.wide #tabs>*,.phone.wide.desk .brand button{min-height:46px;font-size:16px}.phone.wide.desk .brand{padding-top:12px;gap:8px}
-.phone.wide.desk #tab-home{padding:0 12px}.phone.wide.desk .lv button{min-height:46px;font-size:15px;letter-spacing:0}.phone.wide.desk #tactics button,.phone.wide.desk #uni{min-height:min(76px,var(--h)*.1);font-size:18px}.phone.wide.desk #dpad button{font-size:24px;min-height:min(90px,var(--h)*.11)}
+.phone.wide.desk #tabs #tab-home{min-height:60px;font-size:21px}.phone.wide.desk .lv button{min-height:46px;font-size:15px;letter-spacing:0}.phone.wide.desk #tactics button,.phone.wide.desk #uni{min-height:min(76px,var(--h)*.1);font-size:18px}.phone.wide.desk #dpad button{font-size:24px;min-height:min(90px,var(--h)*.11)}
 .phone.wide.desk #steal{min-height:min(90px,var(--h)*.12);font-size:20px}.phone.wide.desk #swing{min-height:min(150px,var(--h)*.18);font-size:22px}.desk #dpad,.desk #kinds,.desk #swing,.desk #tactics,.desk #uni{margin-bottom:14px!important}
 </style></head>
 <body>
-<nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
+<nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">🏠 홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
 <main id="home">
   <header><div><h1>방과후 올림픽</h1><p id="intro"></p></div><p id="tally"></p></header>
   <div id="find"><input id="search" type="search" placeholder="이름이나 번호" aria-label="게임 찾기" autocomplete="off"><button id="any">아무거나 하기</button></div>
@@ -108,7 +112,7 @@ html:has(.wide){overflow:hidden}
     <div class="lv" id="tactics" role="group" aria-label="작전" hidden>
       <button data-plan="bunt">번트</button><button data-plan="sac">희생타</button>
     </div>
-    <button id="uni" hidden>유니폼 고르기</button>
+    <button id="uni" hidden>유니폼·경기장 고르기</button>
     <button id="steal" disabled hidden>도루</button><button id="swing">시작</button>
     <p id="help"></p>
   </section>
@@ -129,6 +133,14 @@ const SWING_DELAY = 0.07;  // 버튼을 누르고 방망이가 공에 닿기까�
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), screen = cv.getContext('2d');
+let K = 1, wantK = 1, topK = 6, slow = 0;
+{ const raw = screen.setTransform.bind(screen); screen.setTransform = (a, b, c, d, e, f) => raw(a * K, b * K, c * K, d * K, e * K, f * K); }
+const measure = () => { const w = cv.clientWidth * devicePixelRatio; wantK = w ? clamp(Math.ceil(w / 320 - .02), 1, Math.min(topK, document.body.classList.contains('phone') && !document.body.classList.contains('desk') ? 4 : 6)) : 1; };
+function setK(k) { if (k === K) return; K = k; cv.width = W * K; cv.height = H * K; screen.imageSmoothingEnabled = false; screen.setTransform(1, 0, 0, 1, 0, 0); cv.classList.toggle('fine', K > 1); }
+function sharpen(ms) {  // 화면 크기에 맞추고, 기기가 힘들어하면 한 단계씩 낮춤
+  slow = ms > 27 && ms < 200 ? slow + 1 : Math.max(0, slow - 2); if (slow > 80 && K > 2) { topK = K - 1; slow = 0; measure(); } setK(wantK);
+}
+new ResizeObserver(() => measure()).observe(cv);
 const W = 320, H = 240, CX = 160, HZ = 100, F = 265, CAM = 6, EYE = 2.6;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -161,8 +173,7 @@ function seats(x, y, w, h) {  // 주황 좌석과 관중
   for (let j = 0; j < h - 2; j += 4) { R(x, y + j + 3, w, 1, '#8f3507'); for (let i = 1; i < w - 2; i += 3) if (Math.random() < .8) { R(x + i, y + j, 2, 1, SKINS[(i + j) % 3]); R(x + i, y + j + 1, 2, 2, pick(CROWD)); } }
 }
 const SKINS = ['#f5bd8c', '#e0a070', '#3a2620'];
-{
-  c = back;
+function paintDaejeon() {
   ['#2f86d6', '#4a9fe2', '#6bb6ea', '#90cdf1', '#b5e2f6'].forEach((col, i, a) => {
     R(0, i * 21, W, 22, col);
     if (a[i + 1]) for (let x = 0; x < W; x += 2) { R(x + 1, i * 21 + 19, 1, 1, a[i + 1]); R(x, i * 21 + 20, 1, 1, a[i + 1]); }
@@ -184,29 +195,31 @@ const SKINS = ['#f5bd8c', '#e0a070', '#3a2620'];
   R(208, 79, 112, 30, '#18402c'); R(208, 79, 112, 2, '#ff7a1a'); for (let x = 208; x < W; x += 16) R(x, 81, 1, 28, '#12301f');
   // 외야 담장
   R(0, 96, 208, 13, '#18402c'); R(0, 96, 208, 2, '#ff7a1a'); for (let x = 0; x < 208; x += 16) R(x, 98, 1, 11, '#12301f');
+}
+function paintGround(light, dark, style) {
   // 잔디와 흙: 화면의 각 점을 실제 그라운드 위치로 바꿔 색을 정함
   for (let y = 109; y < H; y++) { const z = F * EYE / (y - HZ + .5) - CAM; for (let px = 0; px < W; px++) {
     const x = (px - CX) * (z + CAM) / F, ax = Math.abs(x);
     const inner = z > 2.6 && ax < .5 * Math.min(z, 24 - z) - .9, arc = (x / 9.5) ** 2 + ((z - 13) / 15) ** 2 < 1 && ax < .5 * z + 1.3;
-    const dirt = z > 61 || x * x + z * z < 8 || (arc && !inner), chk = (Math.floor(z / 4.5) + Math.floor((x + 90) / 4.5)) % 2;
-    R(px, y, 1, 1, dirt ? ((px * 7 + y * 13) % 41 ? '#c98a4b' : '#b3763a') : chk ? '#4ca845' : '#3f973d');
+    const dirt = z > 61 || x * x + z * z < 8 || (arc && !inner), chk = style(x, z) % 2;
+    R(px, y, 1, 1, dirt ? ((px * 7 + y * 13) % 41 ? '#c98a4b' : '#b3763a') : chk ? light : dark);
   } }
+}
+function paintLines() {
   for (const sgn of [-1, 1]) for (let z = .9; z < 70; z += .1) { const p = proj(sgn * .5 * z, 0, z); R(p.x, p.y, Math.max(1, p.s * .09), 1, '#fff'); }
   for (const x of [39, 281]) { R(x, 52, 2, 57, '#ffd84a'); R(x + (x < 160 ? 2 : -3), 54, 3, 40, '#e0b52f'); }
   for (const [x, z] of [[6, 12], [-6, 12], [0, 24]]) { const p = proj(x, 0, z), w = Math.max(5, p.s * .7); R(p.x - w / 2, p.y - 1, w, w * .35, '#8d5a2b'); R(p.x - w / 2, p.y - 2, w, w * .35, '#fff'); }
   { const p = proj(0, 0, 10); for (let j = -4; j <= 4; j++) { const k = 26 * Math.sqrt(1 - j * j / 20); R(p.x - k, p.y + j, k * 2, 1, j < 0 ? '#d99c5b' : '#b87a3e'); } R(p.x - 5, p.y - 2, 10, 2, '#fff'); }
   for (let j = 0; j < 9; j++) { const k = j < 4 ? 16 : 16 - (j - 3) * 3; R(CX - k, 212 + j, k * 2, 1, '#fff'); } R(CX - 16, 216, 32, 1, '#cbbfa8');
   for (const s of [-1, 1]) { const x0 = CX + s * 24, x1 = CX + s * 78; line(x0, 206, x1, 206, 2, '#fff'); line(x0, 206, x0 + s * 4, 239, 2, '#fff'); line(x1, 206, x1 + s * 12, 239, 2, '#fff'); }
-  c = screen;
 }
 const FLAG = ['#ff7a1a', '#fff', '#ffd84a', '#ff9a4a', '#2d62c4'];
 function parkLive(t) {  // 움직이는 부분: 전광판 글자, 물결, 응원하는 관중
-  if (g.mode !== 'title') text(g.match ? `${myName()} ${g.score} : ${g.opp} ${foeName()}` : `홈런 ${g.hr}개`, 160, 39, 12, '#ffd84a', 'center');
+  if (g.mode !== 'title') text(g.match ? `${myName()} ${g.score} : ${g.opp} ${foeName()}` : `홈런 ${g.hr}개`, park().b[0], park().b[1] + 13, 12, '#ffd84a', 'center');
   for (const i of g.broken) { const p = PANELS[i]; if (p) { R(p.x, p.y, 9, 8, '#2b2f3d'); line(p.x + 1, p.y + 1, p.x + 7, p.y + 6, 1, '#7a8296'); } }
-  text('몬스터월', 250, 88, 12, '#5f9a78', 'center');
-  const w = calm ? 0 : Math.floor(t * 3); for (let i = 0; i < 9; i++) R(POOL.x + (i * 13 + w) % (POOL.w - 5), POOL.y + 1 + i % 3 * 3, 5, 1, '#a5e8f7');
+  parkMove(t);
   const cheer = g.mode === 'msg' && g.fly && /안타|루타|홈런/.test(g.msg);
-  if (cheer && !calm) for (let i = 0; i < 46; i++) { const x = i < 28 ? i * 4 : 212 + (i - 28) * 6, y = i < 28 ? 66 + i * 7 % 24 : 63 + i * 5 % 12; R(x, y - 2 - 2 * Math.abs(Math.sin(t * 9 + i)), 2, 4, i % 3 ? '#ff9a4a' : '#fff'); }
+  if (cheer && !calm) for (const [x0, n, y0, h] of zones()) for (let i = 0; i < n; i++) R(x0 + i * (n > 20 ? 4 : 6), y0 + i * 7 % h - 2 - 2 * Math.abs(Math.sin(t * 9 + i)), 2, 4, i % 3 ? KITS[wardrobe.me][0].main : '#fff');
 }
 /* ───────── 소리 (Web Audio, 파일 없음) ───────── */
 let ac, muted = false;
@@ -241,7 +254,7 @@ const go = mode => { g.mode = mode; g.t = 0; controls(); };
 const HELP = {
   bat: '공이 네모 칸에 들어오는 순간 빨간 버튼, 화면 터치, 스페이스바로 휘둘러요. 빠지는 공은 참으면 볼!\n도루(E): 투수가 던지는 순간 뛰어요. 너무 빠르면 견제에 걸려요.\n번트(B): 공을 살짝 굴려 주자를 한 베이스 보내요. 가끔은 번트 안타로 나도 살아요!\n희생타(F): 공을 멀리 띄워 2루나 3루 주자를 보내요. 나는 아웃!',
   pitch: '던지기: 방향키나 화면 터치로 던질 곳을 정하고 빨간 버튼! 게이지가 가운데 올 때 한 번 더 눌러요.\n견제구(E): 주자 머리 위에 빨간 느낌표가 뜨면 얼른 눌러요. 주자를 직접 눌러도 돼요.\n도루: 주자가 뛸 것 같으면 직구가 잡기 쉬워요.',
-  team: '마음에 드는 유니폼을 눌러요. 화면 위의 "상대"를 누르면 상대 팀도 고를 수 있어요.\n키보드: 화살표로 고르고 E는 옷 색, B는 나와 상대 바꾸기, 스페이스바는 끝내기.',
+  team: '마음에 드는 유니폼을 눌러요. 화면 위의 "상대"를 누르면 상대 팀을, "구장"을 누르면 경기장을 고를 수 있어요. 경기장은 우리 팀 홈구장으로 저절로 바뀌어요.\n키보드: 화살표로 고르고 E는 옷 색, B는 위쪽 칸 넘기기, 스페이스바는 끝내기.',
   match: '3회 동안 번갈아 치고 던져요. 이기면 1학년 동, 3학년 은, 6학년 금메달! 3아웃이 되거나 한 번에 5점을 내면 공수교대! 학년은 경기 중에도 바꿀 수 있어요.',
   solo: '3아웃이 될 때까지 쳐서 최고 기록에 도전하세요.',
 };
@@ -322,7 +335,7 @@ function contact() {
   if (res === 'homer') {
     fly.dur = 2; const left = PANELS.map((p, i) => i).filter(i => !g.broken.includes(i)), r = Math.random();
     const at = (sx, sy) => ({ x: (sx - CX) * 91 / F, y: EYE + (HZ - sy) * 91 / F, z: 85 });
-    if (r < .3 && left.length) { fly.win = pick(left); fly.h = 16; fly.to = at(PANELS[fly.win].x + 4, 62); }
+    if (r < .3 && left.length) { fly.win = pick(left); fly.h = 16; fly.to = at(PANELS[fly.win].x + 4, PANELS[fly.win].y + 4); }
     else if (r < .5) { fly.pool = true; fly.h = 15; fly.to = at(rnd(POOL.x + 6, POOL.x + POOL.w - 6), POOL.y + 3); }
     else { fly.h = 20; fly.to = { x: k * 75, y: 31, z: 85 }; }
   } else if (res === 'foul') { fly.dur = .9; fly.to = { x: side * rnd(20, 28), y: rnd(4, 12), z: 14 }; fly.h = 4; }
@@ -450,10 +463,10 @@ function landed() {
   const runs = g.runs, pts = runs ? (def ? `상대가 ${runs}점 냈어요` : `${runs}점 들어왔어요!`) : basesText();
   if (r === 'homer') {
     if (!def) g.hr++; sfx[def ? 'out' : 'homer'](); const q = proj(f.to.x, f.to.y, f.to.z);
-    const spot = f.win != null || f.pool; if (f.win != null) { g.broken.push(f.win); sfx.glass(); } if (f.pool) noise(.5, .15);
-    for (let i = 0; i < (def ? 30 : 70); i++) if (!def || spot) { const glass = spot && i < 30; g.parts.push({ x: glass ? q.x : rnd(20, 300), y: glass ? q.y : rnd(-50, 20), vx: rnd(-35, 35), vy: glass ? rnd(-50, 10) : rnd(10, 50), c: glass ? pick(f.pool ? ['#fff', '#35b8e0', '#a5e8f7'] : ['#fff', '#ffb27a', '#ffd84a']) : pick(FLAG), life: 2.6 }); }
+    const spot = f.win != null || f.pool; if (f.win != null) { g.broken.push(f.win); sfx.glass(); } if (f.pool) park().water ? noise(.5, .15) : tune([784, 1047, 1319]);
+    for (let i = 0; i < (def ? 30 : 70); i++) if (!def || spot) { const glass = spot && i < 30; g.parts.push({ x: glass ? q.x : rnd(20, 300), y: glass ? q.y : rnd(-50, 20), vx: rnd(-35, 35), vy: glass ? rnd(-50, 10) : rnd(10, 50), c: glass ? pick(f.pool && park().water ? ['#fff', '#35b8e0', '#a5e8f7'] : ['#fff', '#ffb27a', '#ffd84a']) : pick(FLAG), life: 2.6 }); }
     if (def) return say('홈런 허용', pts, 2);
-    return say(runs === 4 ? '만루 홈런!!' : '홈런!!', f.win != null ? `전광판 직격! ${runs}점` : f.pool ? `풍덩! 수영장 홈런 ${runs}점` : `담장을 훌쩍 넘겼어요! ${runs}점`, 2.4);
+    return say(runs === 4 ? '만루 홈런!!' : '홈런!!', f.win != null ? `전광판 직격! ${runs}점` : f.pool ? `${park().wow} ${runs}점` : `담장을 훌쩍 넘겼어요! ${runs}점`, 2.4);
   }
   sfx[def ? 'ball' : 'good'](); say({ single: '안타!', double: '2루타!', triple: '3루타!', bunthit: '번트 안타!', groundhit: '땅볼 안타!' }[r], pts, 1.4);
 }
@@ -485,27 +498,122 @@ const KITS = CLUBS.map(([, , main, deep, cap, num], i) => [
   { main, deep, cap, num, dark: tint(main, -.25), light: tint(main, .45), line: '' },
   { main: '#f8f6f0', deep, cap, num: i === 7 ? '#e8590c' : deep === '#111114' || i === 0 ? '#d3222f' : deep, dark: '#d8d5cc', light: '#fff', line: i === 2 ? '#9a9aa6' : '' },
 ]);
-const wardrobe = { me: 7, foe: -1, white: 0 };  // foe가 -1이면 경기마다 아무 팀이나 만남
-try { const v = JSON.parse(localStorage.getItem('olympic-team')) || {}; if (CLUBS[v.me]) wardrobe.me = v.me; if (CLUBS[v.foe] && v.foe !== wardrobe.me) wardrobe.foe = v.foe; wardrobe.white = v.white ? 1 : 0; } catch {}
+const wardrobe = { me: 7, foe: -1, white: 0, park: -1 };  // foe가 -1이면 경기마다 아무 팀이나 만남
+try { const v = JSON.parse(localStorage.getItem('olympic-team')) || {}; if (CLUBS[v.me]) wardrobe.me = v.me; if (CLUBS[v.foe] && v.foe !== wardrobe.me) wardrobe.foe = v.foe; wardrobe.white = v.white ? 1 : 0; if (v.park >= 0 && v.park < 9) wardrobe.park = v.park; } catch {}
 const meetFoe = () => { g.foe = wardrobe.foe >= 0 ? wardrobe.foe : pick(CLUBS.map((_, i) => i).filter(i => i !== wardrobe.me)); };
 const wear = mine => mine ? KITS[wardrobe.me][wardrobe.white] : KITS[g.foe ?? 6][1 - wardrobe.white];  // 상대는 언제나 반대 색이라 헷갈리지 않음
 const myName = () => CLUBS[wardrobe.me][0], foeName = () => CLUBS[g.foe ?? 6][0];
-let tab = 0;  // 0 내 팀, 1 상대 팀
+/* ───────── 팀마다 다른 홈구장. 실제 구장의 특징을 본떠 단순하게 그림 ───────── */
+const DAY = ['#2f86d6', '#4a9fe2', '#6bb6ea', '#90cdf1', '#b5e2f6'];
+const airy = cols => cols.forEach((col, i) => { R(0, i * 21, W, 22, col); if (cols[i + 1]) for (let x = 0; x < W; x += 2) { R(x + 1, i * 21 + 19, 1, 1, cols[i + 1]); R(x, i * 21 + 20, 1, 1, cols[i + 1]); } });
+const puff = (x, y, k, col = '#fff', low = '#d6eefa') => { for (const [dx, dy, r] of [[-12, 2, 6], [0, -2, 9], [12, 2, 7]]) disc(x + dx * k, y + dy * k, r * k, col); R(x - 18 * k, y + 5 * k, 37 * k, 4 * k, low); };
+const ridge = (y, a, w, col, s = 0) => { for (let x = 0; x < W; x++) { const t = y - a * Math.sin(x / w + s) - a * .35 * Math.sin(x / w * 2.7 + s); R(x, t, 1, 110 - t, col); } };
+const lamp = (x, y = 23) => { R(x - 1, y + 13, 3, 96 - y, '#59606f'); R(x - 11, y, 23, 14, '#39404f'); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) R(x - 9 + i * 5, y + 2 + j * 6, 4, 4, '#fff6c8'); };
+function stand(x, y, w, h, col, step, crowd, full = .8) {  // 좌석. col이 여러 개면 구역마다 색이 다름
+  const cs = [].concat(col); for (let i = 0; i < w; i++) R(x + i, y, 1, h, cs[Math.floor(i / 20) % cs.length]);
+  for (let j = 0; j < h - 2; j += 4) { R(x, y + j + 3, w, 1, step); for (let i = 1; i < w - 2; i += 3) if (Math.random() < full) { R(x + i, y + j, 2, 1, SKINS[(i + j) % 3]); R(x + i, y + j + 1, 2, 2, pick(crowd)); } }
+}
+function board(cx, y, w, h, frame, lit, screen = '#11151f') {
+  const x = cx - w / 2; R(x + 12, y + h, 4, 92 - y - h, '#59606f'); R(x + w - 16, y + h, 4, 92 - y - h, '#59606f'); R(x, y, w, h, frame); R(x, y, w, 2, '#ffffff66'); R(x + 3, y + 4, w - 6, h - 8, screen);
+  for (let i = 0; i < 8; i++) { const px = x + 7 + i * (w - 23) / 7; R(px, y + h - 14, 9, 8, lit); R(px, y + h - 14, 9, 2, '#ffffff77'); }
+}
+function fence(col, cap, h = 13, bend = x => 0) { for (let x = 0; x < W; x++) { const b = 109 + bend(x), t = b - h - bend(x) * .5; R(x, t, 1, b - t, x % 16 ? col : '#0003'); R(x, t, 1, 2, cap); } for (let x = 0; x < W; x += 16) R(x, 99 + bend(x), 1, 10, '#0004'); }
+const angled = x => x < 78 ? (78 - x) * .17 : x > 242 ? (x - 242) * .17 : 0;  // 대구처럼 곧은 담장이 꺾이는 모양
+const at3 = (x, y, w, h) => ({ x, y, w, h });
+// name 담장 글자, city 고르기 화면 이름, b 전광판 [가운데 x, y, 너비, 높이], spot 특별 홈런 자리, wow 거기에 맞았을 때 나오는 말
+const PARKS = [
+  { city: '광주', name: '광주 챔피언스필드', b: [160, 24, 108, 48], spot: at3(252, 74, 48, 12), wow: '홈런존 자동차 명중!', grass: 'arc', paint() {
+    airy(DAY); puff(70, 34, .9); ridge(66, 15, 52, '#6f9fb0', 3.4); ridge(78, 5, 21, '#4f8a72', 1);
+    lamp(20); lamp(300); stand(0, 64, 108, 32, ['#c8202c', '#c8202c', '#2b2b33'], '#7d0f18', ['#e3202c', '#fff', '#ffd84a', '#22222a', '#e3202c']); R(0, 60, 108, 4, '#f4f4f0');
+    for (let x = 212; x < W; x++) { const y = 82 - 6 * Math.sin((x - 212) / 70); R(x, y, 1, 110 - y, x % 6 < 3 ? '#5bb04f' : '#52a447'); }
+    R(244, 87, 64, 6, '#e8eaee'); R(244, 92, 64, 3, '#9aa2b4');  // 홈런을 치면 받는 자동차
+    R(252, 80, 46, 6, '#e3202c'); R(260, 74, 26, 7, '#e3202c'); R(263, 76, 9, 4, '#cfeefb'); R(274, 76, 9, 4, '#cfeefb'); disc(261, 86, 3.5, '#22222a'); disc(289, 86, 3.5, '#22222a'); R(296, 81, 2, 2, '#ffd84a');
+    text('홈런존', 276, 60, 12, '#fff', 'center', '#a3251a'); board(...this.b, '#33343c', '#e3202c'); fence('#1d3d2c', '#e3202c'); } },
+  { city: '대구', name: '대구 라이온즈파크', b: [212, 26, 104, 46], spot: at3(20, 76, 70, 12), wow: '잔디 언덕에 쏙!', grass: 'check', zones: [[126, 36, 76, 16], [252, 64, 72, 22]], paint() {
+    airy(DAY); puff(44, 32, 1); puff(128, 42, .7); ridge(58, 11, 30, '#7fb0a8', .6); ridge(72, 7, 19, '#4d9068', 2);
+    lamp(112, 28); lamp(300, 22); for (let x = 0; x < 124; x++) { const y = 74 - 4 * Math.sin(x / 40); R(x, y, 1, 112 - y, x % 8 < 4 ? '#62b84f' : '#57aa46'); }
+    for (let i = 0; i < 9; i++) { const x = 10 + i * 12, y = 80 + i * 7 % 13; R(x - 3, y + 4, 9, 3, ['#ff8fb0', '#ffd84a', '#8fd0f4'][i % 3]); R(x, y, 3, 2, SKINS[i % 3]); R(x, y + 2, 3, 3, i % 2 ? '#1767c2' : '#fff'); }
+    stand(124, 73, 196, 26, '#1f6fd0', '#0d4a94', ['#1767c2', '#fff', '#8fc0f4', '#fff', '#1767c2']); stand(262, 58, 58, 15, '#2a7de0', '#0d4a94', ['#1767c2', '#fff', '#ffd84a']); R(262, 55, 58, 3, '#f4f4f0'); board(...this.b, '#1b4f94', '#4aa0ff'); },
+    over() { fence('#12447f', '#ffd84a', 13, angled); for (const x of [78, 242]) R(x - 1, 94, 3, 15, '#ffd84a'); } },
+  { city: '잠실', name: '잠실야구장', b: [160, 23, 96, 50], spot: at3(10, 52, 74, 10), wow: '잠실 2층 관중석까지!', grass: 'stripe', zones: [[0, 30, 78, 14], [212, 30, 78, 14]], paint() {
+    airy(['#0c1230', '#141c44', '#1e2a5c', '#2b3a74', '#3d4f8c']); for (let i = 0; i < 40; i++) R(i * 73 % W, 20 + i * 29 % 34, 1, 1, '#ffffffaa');
+    for (let i = 0; i < 26; i++) { const x = i * 13, h = 14 + i * 37 % 22; R(x, 72 - h, 11, 40 + h, '#161c3a'); for (let j = 0; j < 9; j++) if ((i * 5 + j * 3) % 4) R(x + 2 + j % 3 * 3, 75 - h + Math.floor(j / 3) * 5, 2, 2, '#ffd98a'); }
+    for (let y = 20; y < 72; y++) { const k = 1.5 + (y - 20) * .09; R(232 - k, y, k * 2, 1, '#5a6aa4'); } for (let y = 26; y < 70; y += 4) R(231, y, 2, 1, '#cfe0ff');  // 멀리 보이는 높은 탑
+    const C = ['#d3222f', '#2b3f9c', '#e88a1a', '#2f8f4a'], fans = ['#c30452', '#fff', '#1f2352', '#fff', '#ffd84a'];
+    for (const s of [0, 1]) for (let i = 0; i < 112; i++) { const x = s ? 319 - i : i, up = 48 + i * .1; R(x, up - 3, 1, 3, '#dfe3ee'); R(x, up, 1, 20, C[Math.floor(i / 28) % 4]); R(x, up + 20, 1, 4, '#22284a'); if (i % 3 === 0) for (let j = 0; j < 18; j += 4) if (Math.random() < .85) { R(x, up + j, 2, 1, SKINS[(i + j) % 3]); R(x, up + j + 1, 2, 2, pick(fans)); } }
+    stand(0, 76, 320, 20, C, '#1b2040', fans); for (const x of [16, 92, 228, 304]) lamp(x, 21); board(...this.b, '#262c46', '#ffd84a'); fence('#123a2a', '#ffd84a'); } },
+  { city: '수원', name: '수원 위즈파크', b: [150, 25, 100, 47], spot: at3(226, 66, 78, 12), wow: '물대포 응원석에 풍덩!', water: true, grass: 'check', paint() {
+    airy(['#4b3a7c', '#86508f', '#c8688a', '#f08f78', '#ffc07a']); puff(54, 36, .9, '#ffb9a0', '#e88f92'); puff(262, 32, 1, '#ffb9a0', '#e88f92'); disc(214, 66, 11, '#ffe6a0'); ridge(80, 4, 26, '#5b4670');
+    for (let i = 0; i < 9; i++) R(4 + i * 12, 54 + i * 31 % 10, 9, 20, '#4a3a62');
+    lamp(92); lamp(308); stand(0, 64, 110, 32, ['#26262b', '#26262b', '#c8202a'], '#0c0c0f', ['#e5202a', '#fff', '#444', '#e5202a']); R(0, 60, 110, 4, '#e5202a');
+    stand(208, 62, 112, 34, ['#c8202a', '#26262b'], '#0c0c0f', ['#8fd0f4', '#fff', '#e5202a', '#8fd0f4']); R(208, 58, 112, 4, '#f4f4f0'); for (const x of [222, 264, 306]) { R(x - 3, 54, 7, 6, '#39404f'); R(x - 1, 50, 3, 5, '#8fd0f4'); }
+    board(...this.b, '#1c1c20', '#e5202a'); fence('#1d1d22', '#e5202a'); } },
+  { city: '인천', name: '인천 랜더스필드', b: [176, 22, 186, 54], spot: at3(8, 78, 62, 10), wow: '바비큐존에 쏙!', grass: 'stripe', zones: [[208, 20, 78, 12]], paint() {
+    airy(DAY); puff(30, 34, .8); ridge(70, 9, 34, '#6aa58c', 2.6); lamp(62, 24);
+    R(0, 70, 82, 28, '#b98a58'); for (let y = 74; y < 98; y += 6) R(0, y, 82, 1, '#8f6538');
+    for (let i = 0; i < 4; i++) { const x = 12 + i * 20; for (let j = 0; j < 6; j++) R(x - 2 - j * 1.4, 72 + j, 4 + j * 2.8, 1, (i + j) % 2 ? '#c8102e' : '#fff'); R(x, 78, 1, 12, '#6b4a2a'); R(x - 5, 86, 11, 2, '#f4e0b8'); R(x - 8, 83, 3, 3, SKINS[i % 3]); R(x - 8, 86, 3, 5, '#c8102e'); R(x + 6, 83, 3, 3, SKINS[(i + 1) % 3]); R(x + 6, 86, 3, 5, '#ffb81c'); }
+    stand(82, 78, 238, 18, ['#c8102e', '#c8102e', '#8c0f22'], '#5f0a17', ['#c8102e', '#fff', '#ffb81c', '#fff']); board(...this.b, '#2a2c34', '#ffb81c'); fence('#1a4030', '#ffb81c'); } },
+  { city: '사직', name: '부산 사직야구장', b: [160, 24, 100, 48], spot: at3(222, 66, 84, 14), wow: '주황 봉지 응원석에 쏙!', grass: 'check', zones: [[0, 30, 66, 24], [212, 30, 66, 24]], paint() {
+    airy(['#2b8fe0', '#4aa6ec', '#74bff2', '#a2d8f8', '#cdeefc']); puff(50, 32, 1); puff(282, 36, .8); ridge(64, 9, 40, '#7db2c4', 1.2);
+    for (let i = 0; i < 15; i++) if (i < 4 || i > 9) { const x = i * 22, h = 10 + i * 17 % 13; R(x, 64 - h, 14, 30 + h, i % 2 ? '#e6ebf2' : '#d3dbe6'); for (let j = 0; j < 8; j++) R(x + 2 + j % 2 * 6, 67 - h + (j >> 1) * 5, 4, 2, '#8fa6bf'); }
+    lamp(96); lamp(226); const fans = ['#ff8a1a', '#ff8a1a', '#fff', '#d00f31', '#12305e'];  // 머리에 주황 봉지를 쓴 응원
+    stand(0, 62, 110, 34, '#1d4a86', '#0f2c55', fans, .9); stand(210, 62, 110, 34, '#1d4a86', '#0f2c55', fans, .9); for (let i = 0; i < 46; i++) { const x = (i % 2 ? 212 : 2) + i * 37 % 104, y = 64 + i * 13 % 27; disc(x + 1, y, 2, '#ff8a1a'); R(x, y - 3, 1, 1, '#ffb866'); }
+    R(0, 59, 110, 3, '#f4f4f0'); R(210, 59, 110, 3, '#f4f4f0'); board(...this.b, '#12305e', '#8fd0f4'); fence('#12405a', '#d00f31'); } },
+  { city: '대전', name: '', b: [160, 26, 102, 46], spot: at3(14, 50, 56, 8), wow: '풍덩! 수영장 홈런', water: true, grass: 'check', paint: paintDaejeon },
+  { city: '창원', name: '창원NC파크', b: [146, 27, 98, 45], spot: at3(246, 58, 52, 16), wow: '공룡이 꿀꺽!', grass: 'arc', zones: [[0, 28, 66, 24]], paint() {
+    airy(DAY); puff(232, 30, .8); ridge(68, 10, 36, '#7aaeb8', 4); ridge(80, 4, 24, '#55946f');
+    for (let x = 0; x < 100; x++) { R(x, 40 + x * .12, 1, 4, '#f4f4f0'); R(x, 44 + x * .12, 1, 1, '#9aa2b4'); } for (let x = 6; x < 96; x += 18) { line(x, 46, x + 7, 66, 1, '#c9d0dc'); line(x + 14, 46, x + 7, 66, 1, '#c9d0dc'); }  // 하얀 철골 지붕
+    stand(0, 64, 108, 32, ['#1d3f70', '#1d3f70', '#2f5f9e'], '#12294a', ['#2f5f9e', '#fff', '#e8c77a', '#fff']); lamp(310);
+    for (let x = 200; x < W; x++) { const y = 84 - 7 * Math.sin((x - 200) / 60); R(x, y, 1, 110 - y, x % 8 < 4 ? '#62b84f' : '#57aa46'); }
+    const G = '#3f9f63', L = '#8fd6a0', K = '#2b6f46';  // 언덕 위의 아기 공룡
+    line(290, 84, 306, 78, 6, G); disc(280, 76, 13, G); disc(276, 79, 8, L); line(268, 70, 260, 58, 9, G); disc(256, 53, 8, G); R(244, 51, 12, 6, G); R(244, 57, 12, 2, '#fff'); R(246, 59, 10, 3, K); R(254, 48, 3, 4, '#fff'); R(255, 49, 2, 3, '#1b2130'); R(271, 87, 6, 7, K); R(284, 87, 6, 7, K); for (const [x, y] of [[262, 46], [268, 55], [275, 61], [284, 61], [292, 67]]) { R(x, y, 4, 4, '#ffd84a'); R(x + 1, y - 2, 2, 2, '#ffd84a'); }
+    board(...this.b, '#1d3f70', '#e8c77a'); fence('#16334f', '#e8c77a'); } },
+  { city: '고척', name: '고척스카이돔', b: [160, 40, 102, 42], spot: at3(226, 30, 36, 10), wow: '돔 천장 스피커를 맞혔어요!', grass: 'dome', zones: [[0, 30, 66, 24], [212, 30, 66, 24]], paint() {
+    for (let y = 0; y < 66; y++) { const v = 92 + y * 1.5; R(0, y, W, 1, `rgb(${v},${v + 4},${v + 12})`); }  // 둥근 지붕
+    for (let i = -9; i <= 9; i++) line(160 + i * 7, 18, 160 + i * 34, 64, 1, '#6a7080'); for (let k = 0; k < 4; k++) for (let x = 0; x < W; x++) R(x, 24 + k * 11 + ((x - 160) / 160) ** 2 * (5 + k * 2), 1, 1, '#7b8294');
+    for (let i = 0; i < 13; i++) { const x = 8 + i * 25, y = 27 + ((x - 160) / 160) ** 2 * 8; R(x - 5, y, 11, 4, '#39404f'); R(x - 4, y + 1, 9, 2, '#fffbe0'); }
+    R(0, 60, W, 5, '#39404f'); R(0, 61, W, 2, '#820024'); stand(0, 65, 320, 31, ['#820024', '#dcdfe6', '#820024', '#a33a55'], '#4b0a1c', ['#820024', '#fff', '#d8588a', '#fff', '#820024']);
+    R(232, 20, 2, 10, '#22262f'); R(254, 20, 2, 10, '#22262f'); R(226, 30, 36, 10, '#22262f'); for (let i = 0; i < 4; i++) disc(231 + i * 9, 35, 3, '#59606f');
+    board(...this.b, '#2a2430', '#d8588a'); fence('#3a1020', '#d8588a'); } },
+];
+const HOMES = [0, 1, 2, 2, 3, 4, 5, 6, 7, 8], parkArt = [], turf = {};
+const TURF = { check: ['#4ca845', '#3f973d', (x, z) => Math.floor(z / 4.5) + Math.floor((x + 90) / 4.5)], stripe: ['#4ca845', '#3c923c', (x, z) => Math.floor((x + 90) / 4)], arc: ['#54ad48', '#45993f', (x, z) => Math.floor(Math.hypot(x, z) / 4.5)], dome: ['#3fa868', '#3ba263', (x, z) => Math.floor(z / 9)] };
+function artOf(i) {  // 한 번 그린 구장은 기억해 둠
+  if (parkArt[i]) return parkArt[i]; const P = PARKS[i], l = layer(), keep = c;
+  if (!turf[P.grass]) { c = (turf[P.grass] = layer()); paintGround(...TURF[P.grass]); }
+  c = l; P.paint(); c.drawImage(turf[P.grass].canvas, 0, 0); P.over?.(); paintLines(); c = keep; return parkArt[i] = l;
+}
+const parkNo = () => wardrobe.park >= 0 ? wardrobe.park : HOMES[wardrobe.me], park = () => PARKS[parkNo()];
+function usePark() {  // 고른 구장을 깔고 전광판과 특별 홈런 자리를 옮김
+  const P = park(), [cx, y, w, h] = P.b; back.drawImage(artOf(parkNo()).canvas, 0, 0); Object.assign(POOL, P.spot);
+  PANELS.forEach((p, i) => { p.x = parkNo() === 6 ? 117 + i * 11 : Math.round(cx - w / 2 + 7 + i * (w - 23) / 7); p.y = y + h - 14; });
+}
+function parkMove(t) {  // 구장마다 움직이는 것
+  const P = park(), n = parkNo(), s = calm ? 0 : t; if (P.name) text(P.name, 228, 97, 12, '#ffffffcc', 'center');
+  if (n === 6) { text('몬스터월', 250, 88, 12, '#5f9a78', 'center'); const w = Math.floor(s * 3); for (let i = 0; i < 9; i++) R(POOL.x + (i * 13 + w) % (POOL.w - 5), POOL.y + 1 + i % 3 * 3, 5, 1, '#a5e8f7'); }
+  if (n === 3) for (const x of [222, 264, 306]) for (let i = 0; i < 12; i++) { const u = (i / 12 + s * .7) % 1, d = x > 290 ? -1 : 1; R(x + d * u * 30, 50 - 52 * u * (1 - u) + u * 18, 2, 2, i % 2 ? '#a5e8f7' : '#fff'); }
+  if (n === 4) for (let i = 0; i < 3; i++) { const u = (s * .3 + i / 3) % 1; c.globalAlpha = .5 * (1 - u); disc(24 + i * 20 + 3 * Math.sin(u * 7), 70 - u * 26, 2 + u * 4, '#fff'); c.globalAlpha = 1; }
+  if (n === 5) for (let i = 0; i < 4; i++) { const x = (i * 97 + s * (9 + i * 2)) % 350 - 15, y = 28 + i * 19 % 30, f = Math.sin(s * 5 + i) > 0 ? 2 : -1; line(x - 5, y - f, x, y, 1, '#fff'); line(x, y, x + 5, y - f, 1, '#fff'); R(x - 1, y, 3, 1, '#59606f'); }
+  if (n === 2) for (let i = 0; i < 8; i++) if (Math.sin(s * 2 + i * 9) > .4) R(8 + i * 41, 42 + i * 5 % 6, 1, 1, '#fff');
+}
+const zones = () => park().zones || [[0, 28, 66, 24], [212, 18, 63, 12]];  // 안타 때 들썩이는 관중 자리 [x, 사람 수, y, 깊이]
+let tab = 0;  // 0 내 팀, 1 상대 팀, 2 경기장
 function openTeams() { if (sport !== 'baseball' || !['title', 'over'].includes(g.mode)) return; if (g.mode === 'over') { setMatch(g.match); g.gone = false; } tab = 0; beep(520, 0, .06); go('team'); }
-function closeTeams() { try { localStorage.setItem('olympic-team', JSON.stringify(wardrobe)); } catch {} meetFoe(); sfx.good(); go('title'); }
+function closeTeams() { try { localStorage.setItem('olympic-team', JSON.stringify(wardrobe)); } catch {} meetFoe(); usePark(); sfx.good(); go('title'); }
 function wearTeam(i) {
-  if (tab === 0) { wardrobe.me = i; if (wardrobe.foe === i) wardrobe.foe = -1; } else if (i === wardrobe.me) return beep(200, 0, .1); else wardrobe.foe = i;
+  if (tab === 2) { if (i > 8) return; wardrobe.park = i; } else if (tab === 0) { wardrobe.me = i; if (wardrobe.foe === i) wardrobe.foe = -1; } else if (i === wardrobe.me) return beep(200, 0, .1); else wardrobe.foe = i;
   if (i >= 0) beep(440 + i * 30, 0, .07);
 }
 function teamTap(x, y) {
-  if (y < 48) { tab = x < 160 ? 0 : 1; return beep(440, 0, .05); }
+  if (y < 48) { tab = clamp(Math.floor(x / 107), 0, 2); return beep(440, 0, .05); }
   if (y < 190) { const i = Math.floor(clamp((x - 5) / 62, 0, 4)) + (y < 119 ? 0 : 5); return wearTeam(i); }
   if (x >= 212) return closeTeams();
   if (tab) wearTeam(-1); else { wardrobe.white = x < 108 ? 0 : 1; beep(500, 0, .06); }
 }
 function teamKey(key) {
-  if (key === 'KeyB') { tab = 1 - tab; return beep(440, 0, .05); } if (key === 'KeyE') { if (!tab) { wardrobe.white = 1 - wardrobe.white; beep(500, 0, .06); } return; }
+  if (key === 'KeyB') { tab = (tab + 1) % 3; return beep(440, 0, .05); } if (key === 'KeyE') { if (!tab) { wardrobe.white = 1 - wardrobe.white; beep(500, 0, .06); } return; }
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[key]; if (!d) return;
+  if (tab === 2) return wearTeam((parkNo() + d + 9) % 9);
   let i = ((tab ? wardrobe.foe : wardrobe.me) + d + 10) % 10; if (tab && i === wardrobe.me) i = (i + (Math.abs(d) === 5 ? 1 : d) + 10) % 10; wearTeam(i);
 }
 function shirt(x, y, T) {  // 모자와 웃옷
@@ -516,15 +624,19 @@ function shirt(x, y, T) {  // 모자와 웃옷
 }
 function drawTeams() {
   const btn = (x, y, w, h, s, on, col = '#ffd84a') => { R(x, y, w, h, on ? col : '#4d5565'); R(x, y + h - 3, w, 3, '#0005'); text(s, x + w / 2, y + (h - 14) / 2, 12, on ? (col === '#ffd84a' ? '#2b2420' : '#fff') : '#fff', 'center'); };
-  R(0, 0, W, H, '#1b2130'); text(tab ? '누구와 겨룰까요?' : '어느 팀 유니폼을 입을까요?', 160, 4, 12, '#fff', 'center');
-  btn(5, 21, 152, 24, `나: ${CLUBS[wardrobe.me][1]}`, !tab); btn(163, 21, 152, 24, `상대: ${wardrobe.foe < 0 ? '아무 팀' : CLUBS[wardrobe.foe][1]}`, tab);
-  CLUBS.forEach((t, i) => {
+  R(0, 0, W, H, '#1b2130'); text(tab === 2 ? '어느 경기장에서 할까요?' : tab ? '누구와 겨룰까요?' : '어느 팀 유니폼을 입을까요?', 160, 4, 12, '#fff', 'center');
+  btn(5, 21, 101, 24, `나: ${myName()}`, !tab); btn(109, 21, 102, 24, `상대: ${wardrobe.foe < 0 ? '아무 팀' : CLUBS[wardrobe.foe][0]}`, tab === 1); btn(214, 21, 101, 24, `구장: ${park().city}`, tab === 2);
+  if (tab === 2) {
+    const todo = PARKS.findIndex((_, i) => !parkArt[i]); if (todo >= 0) artOf(todo);  // 한 번에 하나씩 그려서 멈추지 않게 함
+    PARKS.forEach((P, i) => { const x = 5 + i % 5 * 62, y = i < 5 ? 49 : 120; R(x, y, 60, 68, i === parkNo() ? '#ffd84a' : '#39404f'); R(x + 3, y + 3, 54, 62, '#4f7f45'); if (parkArt[i]) { c.imageSmoothingEnabled = true; c.drawImage(parkArt[i].canvas, 10, 20, 300, 118, x + 3, y + 3, 54, 42); c.imageSmoothingEnabled = false; } text(P.city, x + 30, y + 48, 12, '#fff', 'center', '#1b2130'); });
+    text('팀마다', 284, 132, 12, '#b8c4dc', 'center'); text('홈구장이', 284, 148, 12, '#b8c4dc', 'center'); text('달라요', 284, 164, 12, '#b8c4dc', 'center');
+  } else CLUBS.forEach((t, i) => {
     const x = 5 + i % 5 * 62, y = i < 5 ? 49 : 120, on = i === (tab ? wardrobe.foe : wardrobe.me), no = tab && i === wardrobe.me;
     R(x, y, 60, 68, on ? '#ffd84a' : '#39404f'); R(x + 3, y + 3, 54, 62, on ? '#5d8f4a' : '#4f7f45');
     if (no) c.globalAlpha = .3; outlined(() => shirt(x + 30, y + 8, KITS[i][tab ? 1 - wardrobe.white : wardrobe.white])); c.globalAlpha = 1;
     text(no ? '내 팀' : t[0], x + 30, y + 48, 12, '#fff', 'center', '#1b2130');
   });
-  if (tab) btn(5, 196, 200, 38, '아무 팀이나 만나기', wardrobe.foe < 0); else { btn(5, 196, 98, 38, '색깔 옷', !wardrobe.white); btn(107, 196, 98, 38, '하얀 옷', wardrobe.white); }
+  if (tab === 2) btn(5, 196, 200, 38, '우리 팀 홈구장으로', wardrobe.park < 0); else if (tab) btn(5, 196, 200, 38, '아무 팀이나 만나기', wardrobe.foe < 0); else { btn(5, 196, 98, 38, '색깔 옷', !wardrobe.white); btn(107, 196, 98, 38, '하얀 옷', wardrobe.white); }
   btn(212, 196, 103, 38, '다 골랐어요!', true, '#e0402f');
 }
 
@@ -555,7 +667,7 @@ function pickDone() {
   sfx.ball(); say('견제구!', `${to}루 주자가 얼른 돌아왔어요`, .9);
 }
 /* ───────── 입력 ───────── */
-let last = performance.now(); meetFoe();
+let last = performance.now(); meetFoe(); usePark();
 function action() {
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
   if (sport !== 'baseball') return sport === 'home' ? undefined : pressMini();
@@ -580,7 +692,7 @@ let big = false;
 function spot(e) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; return unbend(...(document.body.classList.contains('turn') ? [y * W, (1 - x) * H] : [x * W, y * H])); }
 function fit() {
   const phone = Math.min(innerWidth, innerHeight) <= 500 && (innerWidth <= 500 || navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches || /Android|iPhone|Mobile/i.test(navigator.userAgent)), on = phone && sport !== 'home', flat = innerWidth > innerHeight, k = document.body.classList;
-  const desk = !phone && big && sport !== 'home'; k.toggle('desk', desk); k.toggle('phone', phone || desk); k.toggle('ingame', on || desk); k.toggle('wide', desk ? flat : on && (flat || big)); k.toggle('turn', on && big && !flat); $('big').textContent = big ? '작게 보기' : '크게 보기';
+  const desk = !phone && big && sport !== 'home'; k.toggle('desk', desk); k.toggle('phone', phone || desk); k.toggle('low', phone && Math.min(innerWidth, innerHeight) < 330); k.toggle('ingame', on || desk); k.toggle('wide', desk ? flat : on && (flat || big)); k.toggle('turn', on && big && !flat); $('big').textContent = big ? '작게 보기' : '크게 보기';
   $('big').title = phone ? '' : 'Z 키를 눌러도 돼요'; $('big').hidden = phone && !big && (flat ? !document.fullscreenEnabled : !document.fullscreenEnabled && (innerHeight - 228) < innerWidth * 1.08);  // 눌러도 안 커지는 화면에서는 숨김
 }
 async function setBig(on) {
@@ -597,7 +709,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey || sport === 'home' || e.target.tagName === 'SELECT') return;
   const ball = sport === 'baseball', menu = ball ? g.mode === 'title' || g.mode === 'over' : play[sport].mode !== 'play';
   if (e.code === 'KeyZ') { if (!e.repeat) setBig(!big); return; }
-  if (e.code === 'Escape') return big ? setBig(false) : visit('home');
+  if (e.code === 'Escape') return big ? setBig(false) : goHome();
   const key = code(e); if (ball && g.mode === 'team' && /^(Arrow|Key[BE])/.test(key)) { e.preventDefault(); return teamKey(key); }
   if (key.startsWith('Arrow')) { e.preventDefault(); held.add(key); if (!ball && !e.repeat) tapKey(key); }
   if (key === 'Space') held.add(key);
@@ -824,7 +936,7 @@ function render() {
   hud();
   const blink = calm || Math.floor(g.clock * 2) % 2 === 0;
   if (g.mode === 'title') {
-    R(172, 125, 140, 22, '#ffd84a'); R(172, 145, 140, 2, '#c79f1e'); text(`유니폼: ${CLUBS[wardrobe.me][1]}`, 242, 129, 12, '#2b2420', 'center');
+    R(172, 125, 140, 22, '#ffd84a'); R(172, 145, 140, 2, '#c79f1e'); text(`${myName()} · ${park().city} 구장 ▶`, 242, 129, 12, '#2b2420', 'center');
     text('방과후', 160, 26, 24, '#fff', 'center', '#1c3f8f'); text('홈런왕', 160, 56, 48, '#ffd84a', 'center', '#a3251a');
     panel(172, 150, 140, 66); text(g.match ? '공수교대 경기' : '홈런 도전', 242, 158, 12, '#fff', 'center'); text(`◀ ${LEVELS[g.lv].name} ▶`, 242, 174, 12, '#fff', 'center');
     if (blink) text('눌러서 시작!', 242, 194, 12, '#ffd84a', 'center');
@@ -840,7 +952,7 @@ function render() {
     if (blink) text('눌러서 다시 하기', 160, 168, 12, '#ffd84a', 'center');
   }
 }
-function frame(now) { const dt = clamp((now - last) / 1000, 0, .05); last = now; if (sport === 'baseball') { update(dt); render(); } else if (sport !== 'home') { stepMini(dt); miniControls(); drawMini(); } requestAnimationFrame(frame); }
+function frame(now) { if (sport !== 'home') sharpen(now - last); const dt = clamp((now - last) / 1000, 0, .05); last = now; if (sport === 'baseball') { update(dt); render(); } else if (sport !== 'home') { stepMini(dt); miniControls(); drawMini(); } requestAnimationFrame(frame); }
 
 /* ═════════ 올림픽 포털과 나머지 종목 ═════════
    종목 하나 = reset(준비), update(갱신), draw(그리기), press(버튼), done(결과: 기록, 글, 메달 0~3) */
@@ -2341,7 +2453,7 @@ const shape = (mod, t) => mod === 'turn' ? [Math.PI, 1, 0, 0] : mod === 'rock' ?
 const buf = layer();
 function bend(mod, on) {  // 다 그린 화면을 돌리거나 줄여서 다시 그림
   const t = on ? g.clock : 1, f = shape(mod, t);
-  if (f) { const [a, s, x, y] = f; buf.drawImage(cv, 0, 0); R(0, 0, W, H, '#1b2130'); screen.save(); screen.translate(160 + x, 130 + y); screen.rotate(a); screen.scale(s, s); screen.drawImage(buf.canvas, 0, 20, W, 220, -160, -110, W, 220); screen.restore(); }
+  if (f) { const [a, s, x, y] = f; if (buf.canvas.width !== cv.width) { buf.canvas.width = cv.width; buf.canvas.height = cv.height; } buf.drawImage(cv, 0, 0); R(0, 0, W, H, '#1b2130'); screen.save(); screen.translate(160 + x, 130 + y); screen.rotate(a); screen.scale(s, s); screen.drawImage(buf.canvas, 0, 20 * K, W * K, 220 * K, -160, -110, W, 220); screen.restore(); }
   else if (mod === 'cloud') for (let i = 0; i < 4; i++) { const x = (i * 97 + t * (15 + i * 5)) % 420 - 50, y = 62 + i * 45 + 9 * Math.sin(t * .8 + i); for (const [a, b, r] of [[-24, 5, 14], [-6, -4, 20], [18, 2, 17], [34, 7, 11]]) disc(x + a, y + b, r, '#f4f8fc'); R(x - 34, y + 8, 76, 9, '#d6e4f0'); }
   else if (mod === 'snow') for (let i = 0; i < 46; i++) { const r = 2 + i % 3; disc((i * 67 + 18 * Math.sin(t + i)) % 330, 20 + (i * 41 + t * (26 + i % 4 * 12)) % 222, r, '#ffffffe0'); }
   else if (mod === 'mono') { screen.globalCompositeOperation = 'saturation'; R(0, 20, W, 220, '#808080'); screen.globalCompositeOperation = 'source-over'; }
@@ -2741,9 +2853,9 @@ let cat = 'sports', fam = '', list = ALL, grouped = false, shown = 60;  // 첫 �
 const drawn = new Set(), seen = new Set();
 function drawCard(id) {  // 카드 그림은 실제 게임 화면을 그대로 옮겨 그림
   const el = $('card-' + id), k = FAMS[id] ? FAMS[id][0] : id; drawn.add(id); if (!el) return;
-  const keep = sport, to = el.getContext('2d'); c = screen; c.setTransform(1, 0, 0, 1, 0, 0);
+  setK(1); const keep = sport, to = el.getContext('2d'); c = screen; c.setTransform(1, 0, 0, 1, 0, 0);
   if (k === 'baseball') { if (g.mode === 'title') { c.drawImage(back.canvas, 0, 0); outlined(() => men.forEach(fielder)); outlined(pitcher); outlined(batter); } else render(); } else { const m = ready2(k); sport = k; MINI[k].draw(m); }
-  to.imageSmoothingEnabled = false; to.drawImage(cv, 0, 20, W, 200, 0, 0, W, 200); sport = keep; c = screen;
+  to.imageSmoothingEnabled = false; to.drawImage(cv, 0, 20 * K, W * K, 200 * K, 0, 0, W, 200); sport = keep; c = screen;
 }
 const queue = () => { if (sport !== 'home') return; const k = [...seen].find(q => !drawn.has(q)); if (!k) return; drawCard(k); setTimeout(queue, 0); };  // 보이는 카드만 한 장씩 그림
 const watch = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? seen.add(e.target.dataset.k) : seen.delete(e.target.dataset.k); queue(); }, { rootMargin: '200px' });
@@ -2771,17 +2883,18 @@ function showStars() {
   $('pick').innerHTML = '<option value="home">게임 고르기</option>' + `<optgroup label="${sport === 'home' ? '처음이면 이 게임' : '비슷한 게임'}">${opt(a)}</optgroup>` + (favs.length ? `<optgroup label="★ 즐겨찾기">${opt(favs.filter(k => !a.includes(k)))}</optgroup>` : ''); $('pick').value = sport;
 }
 function toggleFav(k) { if (!SPORTS[k]) return; favs = favs.includes(k) ? favs.filter(q => q !== k) : [...favs, k]; try { localStorage.setItem('olympic-favs', JSON.stringify(favs)); } catch {} showStars(); if (sport === 'home' && cat === 'fav' && !fam) showList(); }
-function visit(key) {
-  if (sport === 'home') top0 = scrollY;
+const urlOf = k => location.pathname + location.search + (k === 'home' ? '' : '#' + k);
+function visit(key, how) {  // how가 pop이면 뒤로 가기로 온 것이라 기록을 건드리지 않음
+  const was = sport; if (sport === 'home') top0 = scrollY;
   MINI[sport]?.leave?.(); if (g.mode === 'team') g.mode = 'title'; sport = SPORTS[key] ? key : 'home'; ready2(sport); held.clear(); if (sport === 'home' && big) setBig(false); fit();
   $('home').hidden = sport !== 'home'; $('stage').hidden = sport === 'home';
   $('tab-home').setAttribute('aria-pressed', sport === 'home'); showStars();
   if (sport === 'home') { showRecords(); showList(); } else { $('game').textContent = `${NO[sport]}번 ` + (sport === 'baseball' ? '야구 · 방과후 홈런왕' : SPORTS[sport]); sport === 'baseball' ? controls() : miniControls(); }
-  try { const h = sport === 'home' ? '' : sport; if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); } catch {}
+  if (how !== 'pop') try { if (was === 'home' && sport !== 'home') history.pushState({ in: 1 }, '', urlOf(sport)); else history.replaceState(sport === 'home' ? null : history.state, '', urlOf(sport)); } catch {}
   scrollTo(0, sport === 'home' ? top0 : 0);
 }
 let top0 = 0;  // 게임을 하고 돌아오면 보던 자리로
-$('pick').addEventListener('change', e => { visit(e.target.value); e.target.blur(); });
+$('pick').addEventListener('change', e => { e.target.value === 'home' ? goHome() : visit(e.target.value); e.target.blur(); });
 const jump = d => { const a = sport === 'home' ? EASY : near(), i = a.indexOf(sport); visit(a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length]); };  // 홈에서 고른 묶음 안에서 넘어감
 for (const [id, d] of [['prev', -1], ['nextgame', 1]]) $(id).addEventListener('click', e => { jump(d); if (e.detail) e.currentTarget.blur(); });
 $('intro').textContent = `스포츠 ${ALL.length}종목! 그림을 눌러 골라 보세요`;
@@ -2789,20 +2902,33 @@ $('cats').innerHTML = [['sports', '스포츠'], ['fav', '']].map(([k, t]) => `<b
 const look = (a, b) => { cat = a; fam = b; shown = 60; $('search').value = ''; showList(); scrollTo(0, 0); };
 let from = 0; $('home').addEventListener('click', e => {  // 카드는 그때그때 새로 만들어서 한곳에서 받음
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
-  if (d.star) toggleFav(d.star); else if (d.go) visit(d.go); else if (d.fam) { from = scrollY; look(cat, d.fam); } else if (d.cat) look(d.cat, '');
+  if (d.star) toggleFav(d.star); else if (d.go) visit(d.go); else if (d.fam) { from = scrollY; try { history.pushState({ fam: d.fam }, '', urlOf('home')); } catch {} look(cat, d.fam); } else if (d.cat) look(d.cat, '');
 });
-$('back').addEventListener('click', () => { look(cat, ''); scrollTo(0, from); }); $('more').addEventListener('click', () => { shown += 60; showList(); });
+$('back').addEventListener('click', () => { if (history.state?.fam) return history.back(); look(cat, ''); scrollTo(0, from); }); $('more').addEventListener('click', () => { shown += 60; showList(); });
 $('fav').addEventListener('click', e => { toggleFav(sport); if (e.detail) e.currentTarget.blur(); });
 $('search').addEventListener('input', () => { shown = 60; showList(); }); $('any').addEventListener('click', () => { const a = list.filter(k => (MINI[k]?.hardness || 1) < 3); visit(pick(a.length ? a : list.length ? list : EASY)); });
-$('tab-home').addEventListener('click', e => { if (sport === 'home') look('sports', ''); else visit('home'); if (e.detail) e.currentTarget.blur(); });
-addEventListener('hashchange', () => visit(location.hash.slice(1)));
+$('tab-home').addEventListener('click', e => { if (sport === 'home') { look('sports', ''); try { history.replaceState(null, '', urlOf('home')); } catch {} } else goHome(); if (e.detail) e.currentTarget.blur(); });
+try { history.scrollRestoration = 'manual'; } catch {}
+let leaving = 0;
+function goHome() {  // 홈 버튼과 Esc도 뒤로 가기와 같은 길로 돌아감
+  if (sport === 'home') return; if (big) setBig(false); if (g.mode === 'team') g.mode = 'title';
+  if (!history.state?.in) return visit('home'); history.back(); leaving = setTimeout(() => { if (sport !== 'home') visit('home'); }, 400);
+}
+addEventListener('popstate', e => {
+  clearTimeout(leaving);
+  const k = location.hash.slice(1);
+  if (sport !== 'home' && !k && (big || (sport === 'baseball' && g.mode === 'team'))) { if (big) setBig(false); else closeTeams(); try { history.pushState({ in: 1 }, '', urlOf(sport)); } catch {} return; }  // 크게 보기나 고르기 화면부터 닫음
+  const was = sport; visit(k, 'pop'); if (sport !== 'home') return;
+  const f = e.state?.fam || ''; if (f !== fam) { look(cat, FAMS[f] ? f : ''); if (!f) scrollTo(0, from); } else if (was === 'home') scrollTo(0, top0);
+});
 document.fonts?.ready.then(() => { delete cache.basketball; if (sport === 'home') drawCards(); });
 
 /* ───────── 시작 ───────── */
 const SAVE = ['foe', 'match', 'inn', 'half', 'opp', 'got', 'kind', 'low', 'lv', 'score', 'hr', 'hits', 's', 'b', 'o', 'runners', 'n', 'broken'];
 function start(d) {
   if (d && d.playing) { for (const k of SAVE) if (k in d) g[k] = d[k]; if (!('match' in d)) g.match = false; if (d.bases) g.runners = d.bases.flatMap((on, i) => on ? [runner(i + 1)] : []); g.runners = g.runners.filter(r => !r.dead); g.runners.forEach(r => { r.steal = false; }); nextPlay(); }
-  controls(); visit(location.hash.slice(1) || (d && d.sport) || 'home'); requestAnimationFrame(frame);
+  controls(); const k0 = location.hash.slice(1) || (d && d.sport) || 'home'; if (history.state?.in) visit(k0, 'pop'); else { visit('home'); if (k0 !== 'home') visit(k0); }  // 게임 주소로 바로 들어와도 뒤로 가면 홈이 나옴
+  requestAnimationFrame(frame);
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ sport, playing: !['title', 'over', 'team'].includes(g.mode), ...Object.fromEntries(SAVE.map(k => [k, g[k]])) }));

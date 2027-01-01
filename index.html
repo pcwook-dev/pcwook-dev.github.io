@@ -226,7 +226,7 @@ const go = mode => { g.mode = mode; g.t = 0; controls(); };
 
 const HELP = {
   bat: '공이 네모 칸에 들어오는 순간 스페이스바, 화면 터치, 빨간 버튼 중 하나로 휘두르세요. 빠지는 공은 참으면 볼! 주자가 있으면 투수가 던지는 순간 도루 버튼이나 E 키로 뛰어요. 너무 빨리 뛰면 견제에 걸려요.',
-  pitch: '방향키(WASD)나 화면 터치로 코스를 정하고 구종을 고르세요. 스페이스바나 빨간 버튼을 누르면 게이지가 움직이고, 가운데에서 한 번 더 누르면 정확히 던져요. 상대가 도루하면 직구가 잡기 쉬워요.',
+  pitch: '방향키(WASD)나 화면 터치로 코스를 정하고 구종을 고르세요. 스페이스바, 빨간 버튼, 또는 화면의 같은 곳을 한 번 더 누르면 게이지가 움직이고, 가운데에서 한 번 더 누르면 정확히 던져요. 상대가 도루하면 직구가 잡기 쉬워요.',
   match: '3회 동안 번갈아 치고 던져요. 이기면 1학년 동, 3학년 은, 6학년 금메달! 3아웃이 되거나 한 번에 5점을 내면 공수교대! 학년은 경기 중에도 바꿀 수 있어요.',
   solo: '3아웃이 될 때까지 쳐서 최고 기록에 도전하세요.',
 };
@@ -466,10 +466,22 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.code === 'Space' && e.target.id === 'swing') e.preventDefault(); });
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
-  if (sport === 'baseball' && g.mode === 'aim') { aimAt(e); if (e.pointerType !== 'mouse') return; }  // 터치는 코스만 정하고, 마우스는 바로 준비
+  const [x, y] = spot(e); if (menuTap(x, y)) return;
+  if (sport === 'baseball' && g.mode === 'aim') { const old = { ...g.aim }; aimAt(e); if (e.pointerType !== 'mouse' && !(g.tapped && Math.hypot(g.aim.x - old.x, g.aim.y - old.y) < .16)) { g.tapped = true; return; } g.tapped = false; }  // 터치는 코스부터 정하고 같은 곳을 한 번 더 누르면 준비, 마우스는 바로 준비
+  const G = MINI[sport], on = G && play[sport].mode === 'play'; finger = { id: e.pointerId, key: sport, x, y, x0: x, y0: y, ax: x, ay: y, at: performance.now(), on, used: '' };
+  if (on && G.grab) { try { ac ||= new AudioContext(); ac.resume(); } catch {} return; }  // 밀기 조작이 있는 게임은 손을 뗄 때 누르기인지 밀기인지 가림
   point(e); hold(e, 'Space'); action();
 });
-cv.addEventListener('pointermove', e => { if (touch.has(e.pointerId) || (MINI[sport] && MINI[sport].hover)) point(e); if (sport === 'baseball' && g.mode === 'aim') aimAt(e); });
+// 화면에 닿은 손가락: onSlide(밀 때)와 onLift(뗄 때)를 가진 게임이 씀
+let finger = null; const tip = () => finger && finger.key === sport ? finger : null;
+function slideFinger(e) { const f = finger; if (!f || f.id !== e.pointerId || f.key !== sport) return; [f.x, f.y] = spot(e); const G = MINI[sport], m = play[sport]; if (f.on && G && G.onSlide && m.mode === 'play') G.onSlide(m, f); }
+addEventListener('pointerup', e => { const f = finger; if (!f || f.id !== e.pointerId) return; finger = null; const G = MINI[sport], m = play[sport]; if (f.on && f.key === sport && G && G.onLift && m.mode === 'play') G.onLift(m, f); });
+addEventListener('pointercancel', e => { if (finger && finger.id === e.pointerId) finger = null; });
+function menuTap(x, y) {  // 시작 화면에 그려진 ◀ 학년 ▶도 눌러서 바꿈
+  const ball = sport === 'baseball', on = ball ? g.mode === 'title' : play[sport]?.mode === 'title', [mid, top, half] = ball ? [242, 168, 70] : [160, 151, 110], d = x - mid;
+  if (!on || y < top || y > top + 23 || Math.abs(d) < 20 || Math.abs(d) > half) return false; setLevel(g.lv + Math.sign(d)); beep(440, 0, .05); return true;
+}
+cv.addEventListener('pointermove', e => { slideFinger(e); if (touch.has(e.pointerId) || (MINI[sport] && MINI[sport].hover)) point(e); if (sport === 'baseball' && g.mode === 'aim') aimAt(e); });
 document.querySelectorAll('[data-match]').forEach(b => b.addEventListener('click', e => { setMatch(!!+b.dataset.match); if (e.detail) b.blur(); }));
 document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', e => { setKind(b.dataset.kind); if (e.detail) b.blur(); }));
 $('big').addEventListener('click', e => { setBig(!big); if (e.detail) e.currentTarget.blur(); });
@@ -482,7 +494,7 @@ addEventListener('pointerup', () => { try { ac ||= new AudioContext(); if (ac.st
 $('stage').addEventListener('contextmenu', e => e.preventDefault());
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const k = touch.get(e.pointerId); touch.delete(e.pointerId); if (k && ![...touch.values()].includes(k)) held.delete(k); });
 function tapKey(key) { const G = MINI[sport], m = play[sport]; if (G && G.key && m.mode === 'play') G.key(m, key); }
-function point(e) { const G = MINI[sport]; if (G && G.point) G.point(play[sport], ...spot(e)); }
+function point(e) { const G = MINI[sport]; if (G && G.point) G.point(play[sport], ...spot(e), e.pointerType === 'touch'); }
 document.querySelectorAll('[data-key]').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); hold(e, b.dataset.key); tapKey(b.dataset.key); }); b.addEventListener('click', e => { if (e.detail === 0) tapKey(b.dataset.key); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
 $('swing').addEventListener('click', e => { if (e.detail === 0) action(); });
 $('mute').addEventListener('click', e => { toggleMute(); if (e.detail) e.currentTarget.blur(); });
@@ -1041,7 +1053,7 @@ const MINI = {
   /* ───── 100m 달리기 ───── */
   sprint: {
     name: '달리기', rule: '100m, 1등이면 금메달', pad: ['ArrowLeft', 'ArrowRight'],
-    help: '왼발과 오른발을 번갈아 빠르게 누르세요. 왼쪽, 오른쪽 방향키(WASD)나 아래 화살표 버튼을 쓰면 돼요. 같은 발을 두 번 누르면 비틀거려요.',
+    help: '왼발과 오른발을 번갈아 빠르게 누르세요. 왼쪽, 오른쪽 방향키(WASD)나 아래 화살표 버튼을 쓰면 돼요. 화면을 두 손가락으로 번갈아 두드려도 달려요. 버튼으로 같은 발을 두 번 누르면 비틀거려요.',
     label: m => m.side === 'R' ? '왼발!' : '오른발!',
     reset(m) { Object.assign(m, { st: 'set', d: 0, v: 0, side: '', cnt: -1, place: 0, trip: 0, ph: 0 }); const V = [[5.4, 6, 6.6], [6.3, 7, 7.7], [7.2, 8, 8.9]][g.lv]; m.foes = [0, 1, 3].map((lane, i) => ({ lane, d: 0, V: V[(i + 1) % 3] * rnd(.97, 1.03), end: 0, T: RIVALS[i] })); },
     step(m, side) { if (m.st !== 'go') return; if (side === m.side) { m.v *= .82; m.trip = .35; beep(150, 0, .06); return; } m.side = side; m.v += 1.02; beep(side === 'L' ? 190 : 230, 0, .03, 'triangle', .05); },
@@ -1089,7 +1101,7 @@ const MINI = {
   /* ───── 역도 ───── */
   lifting: {
     name: '역도', rule: '점점 무거워지는 5단계', pad: ['ArrowLeft', 'ArrowRight'], W: [20, 30, 40, 50, 60],
-    help: '먼저 빨간 버튼이나 스페이스바를 빠르게 연타해 힘을 채우세요. 번쩍 들면 좌우 방향키(WASD)로 중심을 잡고 3초만 버티면 성공! 두 번 실패하면 끝나요.',
+    help: '먼저 빨간 버튼이나 스페이스바를 빠르게 연타해 힘을 채우세요. 번쩍 들면 좌우 방향키(WASD)나 화면의 왼쪽·오른쪽을 눌러 중심을 잡고 3초만 버티면 성공! 두 번 실패하면 끝나요.',
     label: m => m.st === 'pull' ? '연타!' : m.st === 'hold' ? '중심 잡기' : '준비',
     reset(m) { Object.assign(m, { lv: 0, miss: 0 }); this.next(m); }, next(m) { Object.assign(m, { st: 'pull', t: 0, p: 0, x: 0, v: 0, lift: 0 }); },
     press(m) { if (m.st === 'pull') { m.p = Math.min(1, m.p + .075); beep(160 + m.p * 300, 0, .04, 'square', .03); } },
@@ -1097,7 +1109,7 @@ const MINI = {
     update(m, dt) {
       const w = m.lv;
       if (m.st === 'pull') { if (m.p < 1) m.p = Math.max(0, m.p - (.1 + w * .032 + g.lv * .035) * dt); if (m.p >= 1) { m.st = 'hold'; m.t = 0; m.v = pick([-1, 1]) * .25; sfx.ball(); } else if (m.t > 7) this.fail(m, '힘이 모자랐어요'); }
-      else if (m.st === 'hold') { m.lift = Math.min(1, m.t * 4); const go = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0); m.v += (m.x * (1.5 + w * .3 + g.lv * .35) + go * 3.2 + rnd(-1, 1) * 1.5) * dt; m.v *= 1 - .9 * dt; m.x += m.v * dt; if (Math.abs(m.x) > 1) this.fail(m, '중심을 잃었어요'); else if (m.t > 3) { m.ok = true; m.msg = `${this.W[w]}kg 성공!`; m.st = 'show'; m.t = 0; sfx.good(); } }
+      else if (m.st === 'hold') { m.lift = Math.min(1, m.t * 4); const f = tip(), go = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0) || (f ? Math.sign(f.x - 160) : 0); m.v += (m.x * (1.5 + w * .3 + g.lv * .35) + go * 3.2 + rnd(-1, 1) * 1.5) * dt; m.v *= 1 - .9 * dt; m.x += m.v * dt; if (Math.abs(m.x) > 1) this.fail(m, '중심을 잃었어요'); else if (m.t > 3) { m.ok = true; m.msg = `${this.W[w]}kg 성공!`; m.st = 'show'; m.t = 0; sfx.good(); } }
       else if (m.t > 1.5) { if (m.ok) m.lv++; else m.miss++; m.lv === 5 || m.miss === 2 ? finish(m) : this.next(m); }
     },
     hud(m) { return `${this.W[Math.min(4, m.lv)]}kg · 실패 ${m.miss}/2`; }, done(m) { return [m.lv, m.lv ? `${this.W[m.lv - 1]}kg 성공` : '성공 없음', medalBy(m.lv, 5, 4, 3)]; },
@@ -1223,7 +1235,7 @@ const MINI = {
   /* ───── 오락실 1: 방울로 적을 가두는 게임 ───── */
   bubble: {
     name: '방울방울', rule: '방울로 가두고 몸으로 톡!', arcade: true, pad: ['ArrowLeft', 'ArrowRight'],
-    help: '방향키(WASD)로 움직이고 위쪽 키(점프 버튼)로 뛰어요. 스페이스바(빨간 버튼)로 방울을 쏴 적을 가둔 뒤, 몸으로 부딪혀 터뜨리면 과일이 나와요. 여럿을 한꺼번에 터뜨리면 점수가 두 배씩 올라요.',
+    help: '방향키(WASD)로 움직이고 위쪽 키(점프 버튼)로 뛰어요. 스페이스바(빨간 버튼)로 방울을 쏴요. 화면을 누르고 있으면 그쪽으로 걸으며 쏘고, 머리 위쪽을 누르면 뛰어올라요. 적을 가둔 뒤 몸으로 부딪혀 터뜨리면 과일이 나와요. 여럿을 한꺼번에 터뜨리면 점수가 두 배씩 올라요.',
     label: () => '방울!', altLabel: '점프',
     MAPS: [['##....########....##', '....####....####....', '##....########....##'], ['....############....', '######........######', '....############....'], ['####..####..##..####', '..####..####..####..', '####..##..####..####'], ['###....######....###', '...######..######...', '######........######']],
     COL: [['#3aa66a', '#7fd89a'], ['#c2568f', '#f29ac4'], ['#4a7fd0', '#93bdf5'], ['#c98a2e', '#f5c46a']], FRUIT: ['#e0402f', '#ffd84a', '#ff7a1a', '#b04fd0'],
@@ -1233,14 +1245,14 @@ const MINI = {
     fall(m, e, dt) { e.vy = Math.min(260, e.vy + 560 * dt); let y = e.y + e.vy * dt; e.ground = false; if (e.vy >= 0) for (const top of [80, 128, 176, 224]) if (e.y <= top + .01 && y >= top && (this.solid(m, top, e.x - 5) || this.solid(m, top, e.x + 5))) { y = top; e.vy = 0; e.ground = true; break; } e.y = Math.max(46, y); },
     press(m) { if (m.cd > 0) return; m.cd = .28; m.bubs.push({ x: m.p.x + m.p.dir * 8, y: m.p.y - 9, dir: m.p.dir, t: 0, en: null }); beep(420, 0, .1, 'triangle', .07, 820); },
     alt(m) { if (m.p.ground) { m.p.vy = -254; m.p.ground = false; beep(260, 0, .12, 'square', .04, 520); } },
-    key(m, k) { if (k === 'ArrowUp') this.alt(m); },
+    key(m, k) { if (k === 'ArrowUp') this.alt(m); }, point(m, x) { if (Math.abs(x - m.p.x) > 9) m.p.dir = Math.sign(x - m.p.x); },
     pop(m, b) {
       if (b.gone) return; b.gone = true; m.pops.push({ x: b.x, y: b.y, t: .25 }); beep(900, 0, .07, 'triangle', .07, 1500); if (!b.en) return;
       m.combo = m.comboT > 0 ? m.combo + 1 : 0; m.comboT = .6; const pts = 100 * 2 ** Math.min(5, m.combo); m.score += pts; m.pops.push({ x: b.x, y: b.y, t: .9, s: String(pts) }); m.fruit.push({ x: clamp(b.x, 24, 296), y: b.y, vy: -120, k: Math.floor(rnd(0, 4)) }); sfx.good();
       for (const o of m.bubs) if (o.en && Math.hypot(o.x - b.x, o.y - b.y) < 26) this.pop(m, o);
     },
     update(m, dt) {
-      const p = m.p, go = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
+      const p = m.p, f = tip(), go = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0) || (f && Math.abs(f.x - p.x) > 9 ? Math.sign(f.x - p.x) : 0); if (f && f.y < p.y - 30) this.alt(m);
       for (const k of ['cd', 'inv', 'comboT']) m[k] = Math.max(0, m[k] - dt);
       if (go) p.dir = go; p.run = go; p.x = clamp(p.x + go * 92 * dt, 24, 296); this.fall(m, p, dt); if (held.has('Space')) this.press(m);
       const v = (30 + g.lv * 9 + Math.min(20, m.stage * 3)) * dt;
@@ -1323,14 +1335,21 @@ const MINI = {
   /* ───── 오락실 3: 블록 쌓기 ───── */
   blocks: {
     name: '블록쌓기', rule: '가로 한 줄을 채우면 사라져요', arcade: true, spaceAlt: true, pad: ['ArrowLeft', 'ArrowDown', 'ArrowRight'],
-    help: '좌우 화살표(A, D)로 옮기고 위쪽 화살표(W, 빨간 버튼)로 모양을 돌려요. 스페이스바(쿵 버튼)는 한 번에 쌓고, 아래쪽 화살표(S)는 조금 빨리 내려요. 여러 줄을 한꺼번에 지우면 점수가 커요.',
+    help: '좌우 화살표(A, D)로 옮기고 위쪽 화살표(W, 빨간 버튼)로 모양을 돌려요. 스페이스바(쿵 버튼)는 한 번에 쌓고, 아래쪽 화살표(S)는 조금 빨리 내려요. 화면에서는 좌우로 끌면 옮기고, 톡 누르면 돌리고, 아래로 휙 밀면 한 번에 쌓아요.',
     label: () => '돌리기', altLabel: '쿵!',
     SHAPE: [[4, '0111213111'], [2, '00100111'], [3, '01112110'], [3, '01112120'], [3, '01112100'], [3, '10200111'], [3, '00101121']].map(([n, s]) => [n, s.slice(0, 8).match(/../g).map(q => [+q[0], +q[1]])]),
     COL: [['#35b8e0', '#a5e8f7', '#1f7d9c'], ['#ffd84a', '#fff3b0', '#c79f1e'], ['#b04fd0', '#dfa0f0', '#7a2f96'], ['#ff7a1a', '#ffb27a', '#b84c05'], ['#3f6fe0', '#93b2f8', '#2747a0'], ['#4cba55', '#a0e8a5', '#2f7d37'], ['#e0402f', '#ff9a88', '#a32519']],
     reset(m) { Object.assign(m, { score: 0, lines: 0, grid: Array.from({ length: 20 }, () => Array(10).fill(-1)), bag: [], fall: 0, lock: 0, das: 0, flash: null }); m.next = this.draw1(m); this.spawn(m); },
     draw1(m) { if (!m.bag.length) m.bag = [0, 1, 2, 3, 4, 5, 6].map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]); return m.bag.pop(); },
-    spawn(m) { const k = m.next, [n, q] = this.SHAPE[k]; m.cur = { k, n, q, x: Math.floor((10 - n) / 2), y: k === 0 ? -1 : 0 }; m.next = this.draw1(m); m.fall = m.lock = 0; return this.fits(m, m.cur); },
+    spawn(m) { const k = m.next, [n, q] = this.SHAPE[k]; m.cur = { k, n, q, x: Math.floor((10 - n) / 2), y: k === 0 ? -1 : 0 }; m.next = this.draw1(m); m.fall = m.lock = 0; m.no = (m.no || 0) + 1; return this.fits(m, m.cur); },
     fits: (m, p) => p.q.every(([x, y]) => { const X = p.x + x, Y = p.y + y; return X >= 0 && X < 10 && Y < 20 && (Y < 0 || m.grid[Y][X] < 0); }),
+    grab: true, onSlide(m, f) {
+      if (!f.used) f.no = m.no; if (f.no !== m.no) return;  // 조각이 바뀌면 손을 뗐다 다시 밀어야 함
+      const dx = f.x - f.ax, dy = f.y - f.ay; if (!f.used) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return; f.used = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'; }
+      if (f.used === 'x') while (Math.abs(f.x - f.ax) >= 9) { const d = Math.sign(f.x - f.ax); this.move(m, d, 0); f.ax += d * 9; }
+      else while (f.y - f.ay >= 10) { if (performance.now() - f.at > 220 && this.move(m, 0, 1)) { m.fall = 0; m.score++; f.soft = true; } f.ay += 10; }
+    },
+    onLift(m, f) { if (!f.used) return this.press(m); if (f.used === 'y' && !f.soft && f.no === m.no && performance.now() - f.at < 300 && f.y - f.y0 > 28) this.alt(m); },
     move(m, dx, dy) { const p = { ...m.cur, x: m.cur.x + dx, y: m.cur.y + dy }; if (m.flash || !this.fits(m, p)) return false; m.cur = p; if (dx) { m.lock = 0; beep(300, 0, .03, 'square', .02); } return true; },
     press(m) { if (m.flash) return; const q = m.cur.q.map(([x, y]) => [m.cur.n - 1 - y, x]); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, -1], [2, 0], [-2, 0]]) { const p = { ...m.cur, q, x: m.cur.x + dx, y: m.cur.y + dy }; if (this.fits(m, p)) { m.cur = p; m.turns = (m.turns || 0) + 1; if (m.turns < 12) m.lock = 0; beep(520, 0, .05, 'square', .03); return; } } },
     alt(m) { if (m.flash) return; let n = 0; while (this.move(m, 0, 1)) n++; m.score += n * 2; noise(.08, .12); this.land(m); },
@@ -1420,7 +1439,10 @@ const blinkOn = m => !(m.inv > 0) || Math.floor(g.clock * 12) % 2;
 // 조작 묶음: 좌우로 끌기, 누른 쪽으로 가기, 칸 고르기
 const DRAG = { idle: true, pad: PAD2, label: () => '◀ ▶ 이동', press() {}, key() {}, point(m, x, y) { m.tx = x; m.ty = y; } };
 const fresh = m => { const a = m.aim; m.aim = null; return a && performance.now() - a.at < 80 ? a : null; };
-const STEER = { idle: true, pad: PAD4, label: () => '위로', point(m, x, y) { m.aim = { x, y, at: performance.now() }; }, press(m) { const a = fresh(m); if (!a) return this.key(m, 'ArrowUp'); const [x, y] = this.me(m), dx = a.x - x, dy = a.y - y; this.key(m, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : dy > 0 ? 'ArrowDown' : 'ArrowUp'); } };
+const STEER = {
+  grab: true, onSlide(m, f) { const dx = f.x - f.ax, dy = f.y - f.ay; if (Math.max(Math.abs(dx), Math.abs(dy)) < (f.used ? 24 : 14) || (f.used && this.once)) return; f.ax = f.x; f.ay = f.y; f.used = 'swipe'; this.key(m, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : dy > 0 ? 'ArrowDown' : 'ArrowUp'); },
+  onLift(m, f) { if (f.used) return; m.aim = { x: f.x, y: f.y, at: performance.now() }; this.press(m); },
+  idle: true, pad: PAD4, label: () => '위로', point(m, x, y) { m.aim = { x, y, at: performance.now() }; }, press(m) { const a = fresh(m); if (!a) return this.key(m, 'ArrowUp'); const [x, y] = this.me(m), dx = a.x - x, dy = a.y - y; this.key(m, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : dy > 0 ? 'ArrowDown' : 'ArrowUp'); } };
 const CELLS = {
   hover: true, label: () => '고르기', grid(m, w, h, s, y) { m.b = { w, h, s, x: Math.round(160 - w * s / 2), y: Math.round(y ?? 130 - h * s / 2) }; },
   point(m, x, y) { const b = m.b; if (!b) return; const i = Math.floor((x - b.x) / b.s), j = Math.floor((y - b.y) / b.s); m.cur = i >= 0 && i < b.w && j >= 0 && j < b.h ? j * b.w + i : -1; },
@@ -1484,7 +1506,7 @@ gen('catch', '추억의 놀이', '떨어지는 것 받기', ['단감 받기|🧺
 
 gen('dodge', '오락실', '피하기', ['똥 피하기|🏃 💩|city', '벌떼 피하기|🐻 🐝|sky', '유령의 집|🧒 👻|night'],
   [['', '위에서 떨어져요. 60초 버티기', { way: 0 }], ['사방에서', '네 방향에서 날아와요', { way: 1, pad: PAD4 }], ['튕기는 방', '벽에 튕기며 점점 늘어나요', { way: 2, pad: PAD4 }]], {
-    ...DRAG, goal: [45, 28, 14], unit: '초', help: '화살표(WASD)나 손가락으로 끌어서 피하세요. 세 번 맞으면 끝나요.',
+    ...DRAG, goal: [45, 28, 14], unit: '초', point(m, x, y, finger) { m.tx = x; m.ty = y - (finger ? 30 : 0); }, help: '화살표(WASD)나 손가락으로 끌어서 피하세요. 세 번 맞으면 끝나요.',
     init(m) { m.lives = 3; m.inv = 1; m.y = this.O.way ? 130 : 212; m.foes = []; m.gap = .5; m.clk = 0; },
     tick(m, dt) {
       m.clk += dt; m.inv -= dt; m.score = Math.floor(m.clk); if (m.clk >= 60) return end(m); const way = this.O.way, k = hard() * (1 + m.clk / 70); glideX(m, dt, 165); if (way) glideY(m, dt, 165);
@@ -1568,7 +1590,7 @@ gen('rally', '스포츠', '주고받기 대결', ['테니스|🎾|sky', '배드�
 
 gen('snake', '오락실', '먹고 길어지기', ['지렁이 키우기|🍎 🪨 #e07a8a|sky', '기차놀이|🎫 🚧 #e0402f|city', '장어의 바다|🦐 🪸 #2b2f6d|sea'],
   [['', '먹을수록 길어져요', {}], ['뚫린 벽', '벽을 지나 반대쪽으로 나와요', { wrap: 1, goal: [24, 15, 7] }], ['장애물 밭', '곳곳에 장애물이 있어요', { rock: 1, goal: [16, 10, 5] }]], {
-    ...STEER, goal: [20, 12, 6], unit: '개', help: '화살표(WASD)로 방향을 바꿔요. 화면에서는 가고 싶은 쪽을 누르세요. 몸이나 벽에 닿으면 끝나요.', me: m => [m.s[0][0] * 16 + 8, 40 + m.s[0][1] * 16],
+    ...STEER, goal: [20, 12, 6], unit: '개', help: '화살표(WASD)로 방향을 바꿔요. 화면에서는 가고 싶은 쪽을 누르거나 손가락으로 쓱 미세요. 몸이나 벽에 닿으면 끝나요.', me: m => [m.s[0][0] * 16 + 8, 40 + m.s[0][1] * 16],
     init(m) { m.s = [[8, 6], [7, 6], [6, 6]]; m.d = [1, 0]; m.q = []; m.clk = 0; m.rocks = []; if (this.O.rock) while (m.rocks.length < 12) { const p = [Math.floor(rnd(0, 20)), Math.floor(rnd(0, 12))]; if (Math.abs(p[1] - 6) > 1) m.rocks.push(p); } this.food(m); },
     food(m) { const free = range(240).filter(i => ![...m.s, ...m.rocks].some(([x, y]) => x === i % 20 && y === Math.floor(i / 20))), i = pick(free); m.f = [i % 20, Math.floor(i / 20)]; },
     key(m, k) { const d = DXY[k], l = m.q.at(-1) || m.d; if (d[0] * l[0] + d[1] * l[1] === 0 && m.q.length < 3) m.q.push(d); },
@@ -1579,7 +1601,7 @@ gen('snake', '오락실', '먹고 길어지기', ['지렁이 키우기|🍎 🪨
 
 gen('cross', '오락실', '길 건너기', ['개구리 길 건너기|🐸 🚗 🪰|city', '다람쥐의 숲길|🐿️ 🐗 🌰|sunset', '고양이 심부름|🐈 🛵 🐟|city'],
   [['', '45초 동안 여러 번 건너요', {}], ['간식 줍기', '간식을 주우면 점수가 더 나요', { snack: 1, goal: [13, 8, 4] }], ['갈팡질팡 차선', '달리는 방향이 가끔 바뀌어요', { swap: 1, goal: [8, 5, 2] }]], {
-    ...STEER, goal: [9, 6, 3], unit: '점', help: '화살표(WASD)로 한 칸씩 움직여요. 화면에서는 가고 싶은 쪽을 누르세요. 부딪히면 처음부터 다시 건너요.', me: m => [m.cx * 24 + 16, 44 + m.cy * 23],
+    ...STEER, goal: [9, 6, 3], unit: '점', help: '화살표(WASD)로 한 칸씩 움직여요. 화면에서는 가고 싶은 쪽을 누르거나 손가락으로 쓱 미세요. 부딪히면 처음부터 다시 건너요.', me: m => [m.cx * 24 + 16, 44 + m.cy * 23],
     init(m) { m.left = 45; m.cx = 6; m.cy = 8; m.dir = 1; m.sw = 4; m.cars = range(7).filter(i => i !== 3).flatMap(i => { const v = rnd(38, 72) * hard() * (i % 2 ? 1 : -1), n = 2 + (i % 3 === 0 ? 1 : 0), o = rnd(0, 360); return range(n).map(k => ({ y: i + 1, x: (o + k * 360 / n) % 360, v })); }); this.drop(m); }, drop(m) { m.sn = this.O.snack ? [Math.floor(rnd(1, 12)), Math.floor(rnd(1, 8))] : null; },
     key(m, k) { const [dx, dy] = DXY[k]; m.cx = clamp(m.cx + dx, 0, 12); m.cy = clamp(m.cy + dy, 0, 8); beep(500, 0, .04, 'square', .03); if (m.sn && m.cx === m.sn[0] && m.cy === m.sn[1]) { win(m, ...this.me(m)); this.drop(m); } if (m.cy === 0) { win(m, ...this.me(m), 1, '도착!'); m.cy = 8; m.cx = 6; } },
     tick(m, dt) { if (timeup(m, dt)) return; if (this.O.swap && (m.sw -= dt) < 0) { m.sw = rnd(3, 5); m.dir *= -1; beep(300, 0, .2, 'triangle', .06, 600); } const [x, y] = this.me(m); for (const q of m.cars) { q.x = (q.x + q.v * m.dir * dt + 360) % 360; if (q.y === m.cy && Math.abs(q.x - 20 - x) < 19) { hurt(m, x, y); m.cx = 6; m.cy = 8; return; } } },
@@ -1588,7 +1610,7 @@ gen('cross', '오락실', '길 건너기', ['개구리 길 건너기|🐸 🚗 �
 
 gen('maze', '오락실', '미로 탐험', ['생쥐와 치즈|🐭 🧀 🐈|room', '쿠키 미로|👦 🍪 👻|night', '피라미드 탐험|🤠 💰 🧟|desert'],
   [['', '미로 안의 것을 모두 모아요', {}], ['깜깜한 미로', '내 주변만 보여요', { dark: 1, goal: [90, 60, 30] }], ['보물 다섯 개', '멀리 숨은 다섯 개만 찾아요', { few: 1, goal: [100, 80, 40] }]], {
-    ...STEER, goal: [95, 65, 35], unit: '%', help: '화살표(WASD)로 방향을 정하면 벽까지 쭉 가요. 화면에서는 가고 싶은 쪽을 누르세요. 쫓아오는 것에게 세 번 잡히면 끝나요.', me: m => [16 + m.p.x * 16, 42 + m.p.y * 16],
+    ...STEER, goal: [95, 65, 35], unit: '%', help: '화살표(WASD)로 방향을 정하면 벽까지 쭉 가요. 화면에서는 가고 싶은 쪽을 누르거나 손가락으로 쓱 미세요. 쫓아오는 것에게 세 번 잡히면 끝나요.', me: m => [16 + m.p.x * 16, 42 + m.p.y * 16],
     open: (m, x, y) => x >= 0 && y >= 0 && x < 19 && y < 11 && !m.w[y][x],
     init(m) {
       m.w = range(11).map(() => range(19).map(() => 1)); const st = [[1, 1]]; m.w[1][1] = 0; while (st.length) { const [x, y] = st.at(-1), n = [[2, 0], [-2, 0], [0, 2], [0, -2]].filter(([a, b]) => m.w[y + b]?.[x + a] === 1 && x + a > 0 && x + a < 18 && y + b > 0 && y + b < 10); if (!n.length) { st.pop(); continue; } const [a, b] = pick(n); m.w[y + b / 2][x + a / 2] = 0; m.w[y + b][x + a] = 0; st.push([x + a, y + b]); }
@@ -1728,7 +1750,7 @@ gen('slide', '두뇌', '밀어서 맞추기', ['숫자 퍼즐|🔢|room', '열�
 
 gen('merge', '두뇌', '합쳐서 키우기', ['병아리 키우기|🥚 🐣 🐥 🐔 🦆 🦢 🦉 🦅 🦚 🐉 👑|sky', '우주의 탄생|⚫ 🪨 ☄️ 🌑 🌍 🪐 ⭐ 🌞 🌌 🛸 👑|space', '과일 시장|🍒 🍓 🍇 🍊 🍎 🍐 🍑 🍍 🍈 🍉 👑|sunset'],
   [['', '같은 그림을 합쳐 키워요', { n: 4, goal: [8, 7, 6] }], ['넓은 판', '5×5 판에서 더 크게 키워요', { n: 5, goal: [10, 9, 7] }], ['바위가 낀 판', '움직이지 않는 바위가 있어요', { n: 4, rock: 1, goal: [7, 6, 5] }]], {
-    ...STEER, unit: '단계', help: '화살표(WASD)로 모두 한쪽으로 밀어요. 화면에서는 밀고 싶은 쪽을 누르세요. 같은 그림이 만나면 다음 단계가 돼요.', me: () => [160, 130],
+    ...STEER, once: true, unit: '단계', help: '화살표(WASD)나 손가락으로 쓱 밀어 모두 한쪽으로 보내요. 밀고 싶은 쪽을 눌러도 돼요. 같은 그림이 만나면 다음 단계가 돼요.', me: () => [160, 130],
     init(m) { const n = this.O.n; m.b = { w: n, h: n, s: n > 4 ? 40 : 49, x: 160 - n * (n > 4 ? 20 : 24.5), y: 32 }; m.v = Array(n * n).fill(0); if (this.O.rock) m.v[5] = -1; this.put(m); this.put(m); m.score = 1; m.moves = 0; },
     put(m) { const e = range(m.v.length).filter(i => !m.v[i]); if (e.length) m.v[pick(e)] = Math.random() < .9 ? 1 : 2; },
     slide(m, [dx, dy]) { const n = this.O.n, v = [...m.v]; let moved = false, top = 0; for (let a = 0; a < n; a++) { const idx = range(n).map(b => { const k = dx + dy > 0 ? n - 1 - b : b; return dx ? a * n + k : k * n + a; }); let w = 0, lock = -1; for (let r = 0; r < n; r++) { const t = v[idx[r]]; if (t === -1) { w = r + 1; lock = -1; continue; } if (!t) continue; v[idx[r]] = 0; if (w > 0 && lock !== w - 1 && v[idx[w - 1]] === t) { v[idx[w - 1]] = t + 1; top = Math.max(top, t + 1); lock = w - 1; moved = true; } else { v[idx[w]] = t; if (w !== r) moved = true; w++; } } } return { v, moved, top }; },
@@ -1756,7 +1778,7 @@ gen('odd', '순발력', '다른 하나 찾기', ['가짜를 찾아라|🍎🍅 �
 
 gen('push', '두뇌', '상자 밀기', ['창고지기|🧑‍🔧 📦 ❌|room', '펭귄과 얼음|🐧 🧊 🔵|snow', '별 배달|🤖 🌟 🕳️|space'],
   [['', '상자 하나를 표시로 밀어요', { n: 1, goal: [6, 4, 2] }], ['상자 둘', '상자 두 개를 모두 밀어요', { n: 2, goal: [4, 2, 1] }], ['상자 셋', '상자 세 개를 모두 밀어요', { n: 3, goal: [3, 2, 1] }]], {
-    ...STEER, unit: '판', help: '화살표(WASD)로 움직여 상자를 표시 위로 밀어요. 당길 수는 없어요. 막히면 노란 버튼(E)으로 그 판을 다시 시작하세요. 2분 30초 동안 도전해요.', altLabel: '처음으로', alt(m) { this.back(m); }, me: m => [52 + m.p % 9 * 24 + 12, 44 + Math.floor(m.p / 9) * 24 + 12],
+    ...STEER, unit: '판', help: '화살표(WASD)로 움직여 상자를 표시 위로 밀어요. 화면에서는 가고 싶은 쪽을 누르거나 손가락으로 쓱 미세요. 당길 수는 없어요. 막히면 노란 버튼(E)으로 그 판을 다시 시작하세요. 2분 30초 동안 도전해요.', altLabel: '처음으로', alt(m) { this.back(m); }, me: m => [52 + m.p % 9 * 24 + 12, 44 + Math.floor(m.p / 9) * 24 + 12],
     init(m) { m.left = 150; this.make(m); }, back(m) { m.p = m.s0.p; m.box = [...m.s0.box]; beep(250, 0, .1); },
     make(m) { const inner = i => { const x = i % 9, y = Math.floor(i / 9); return x > 0 && x < 8 && y > 0 && y < 6; }; for (let t = 0; t < 300; t++) { const w = new Set(range(63).filter(i => !inner(i))); for (const i of shuffle(range(63).filter(inner)).slice(0, 4 + g.lv)) w.add(i); const free = shuffle(range(63).filter(i => !w.has(i))), goal = free.slice(0, this.O.n), box = [...goal]; let p = free[this.O.n]; for (let k = 0; k < 160 + g.lv * 120; k++) { const d = pick([1, -1, 9, -9]), to = p + d; if (w.has(to) || box.includes(to)) continue; const b = box.indexOf(p - d); if (b >= 0 && Math.random() < .8) box[b] = p; p = to; } m.w = w; m.goal = goal; m.box = box; m.p = p; if (box.every(b => !goal.includes(b))) break; } m.s0 = { p: m.p, box: [...m.box] }; },
     key(m, k) { const [dx, dy] = DXY[k], d = dx + dy * 9, to = m.p + d; if (m.w.has(to)) return; const b = m.box.indexOf(to); if (b >= 0) { const n = to + d; if (m.w.has(n) || m.box.includes(n)) return beep(150, 0, .04); m.box[b] = n; noise(.05, .08); } m.p = to; if (m.box.every(q => m.goal.includes(q))) { win(m, 160, 110, 1, '정리 끝!'); sfx.good(); this.make(m); } }, tick(m, dt) { timeup(m, dt); },
@@ -1777,11 +1799,11 @@ gen('gems', '오락실', '세 개 맞추기', ['보석 맞추기|💎 🔶 🟢 
 
 gen('crane', '추억의 놀이', '인형 뽑기', ['인형뽑기|🧸 🐰 🦄 🐼 🦖|city', '회전초밥 집기|🍣 🍤 🍙 🍥 🍱|room', '보물 건지기|💰 👑 💎 🏺 🗝️|sea'],
   [['', '여덟 번 안에 많이 뽑아요', { way: 0 }], ['돌아가는 판', '움직이는 것을 집어요', { way: 1 }], ['혼자 움직이는 집게', '집게가 혼자 왔다 갔다 해요', { way: 2, pad: [] }]], {
-    ...DRAG, unit: '개', idle: false, goal: [7, 5, 3], help: '좌우 화살표(A, D)나 손가락으로 집게를 옮기고 스페이스바나 빨간 버튼으로 내려요. 집게가 흔들리니 때를 맞추세요.', label: () => '집기!',
-    init(m) { m.n = 8; m.st = 'move'; m.clk = 0; m.got = null; m.toys = range(9).map(i => ({ x: 36 + i * 31, k: Math.floor(rnd(0, 5)) })); },
+    ...DRAG, unit: '개', idle: false, goal: [7, 5, 3], help: '좌우 화살표(A, D)나 손가락으로 집게를 옮기고 스페이스바나 빨간 버튼으로 내려요. 화면에서는 끌다가 손을 떼면 그 자리에서 내려가요. 집게가 흔들리니 때를 맞추세요.', label: () => '집기!',
+    init(m) { m.n = 8; m.drop = false; m.st = 'move'; m.clk = 0; m.got = null; m.toys = range(9).map(i => ({ x: 36 + i * 31, k: Math.floor(rnd(0, 5)) })); },
     cx(m) { return this.O.way === 2 ? 30 + 260 * saw(m.t, [2.4, 1.9, 1.5][g.lv]) : clamp(m.x + [9, 13, 17][g.lv] * Math.sin(m.t * 3.2), 14, 306); },
-    point(m, x) { m.tx = x; m.aim = { at: performance.now() }; }, press(m) { const a = fresh(m); if (a && this.O.way !== 2) return; if (m.st !== 'move') return; m.st = 'down'; m.clk = 0; m.hx = this.cx(m); beep(600, 0, .5, 'triangle', .05, 250); },
-    tick(m, dt) { m.clk += dt; if (this.O.way === 1) for (const q of m.toys) q.x = (q.x + 34 * hard() * dt + 20) % 340 - 20 + (q.x > 320 ? 0 : 0); if (m.st === 'move') { if (this.O.way !== 2) glideX(m, dt, 130, 22, 298); } else if (m.st === 'down' && m.clk > .7) { const q = m.toys.map(a => [Math.abs(a.x - m.hx), a]).sort((a, b) => a[0] - b[0])[0]; m.got = null; if (q && q[0] < [9, 7.5, 6][g.lv]) { m.got = q[1]; m.toys = m.toys.filter(a => a !== q[1]); } else noise(.05, .08); m.st = 'up'; m.clk = 0; } else if (m.st === 'up' && m.clk > .8) { if (m.got) win(m, m.hx, 90, 1, '뽑았다!'); m.got = null; m.st = 'move'; if (--m.n <= 0) end(m); } },
+    point(m, x) { m.tx = x; m.aim = { at: performance.now() }; }, onLift(m) { if (this.O.way !== 2 && m.st === 'move') m.drop = true; }, press(m) { const a = fresh(m); if (a && this.O.way !== 2) return; if (m.st !== 'move') return; m.st = 'down'; m.clk = 0; m.hx = this.cx(m); beep(600, 0, .5, 'triangle', .05, 250); },
+    tick(m, dt) { m.clk += dt; if (this.O.way === 1) for (const q of m.toys) q.x = (q.x + 34 * hard() * dt + 20) % 340 - 20 + (q.x > 320 ? 0 : 0); if (m.st === 'move') { if (this.O.way !== 2) { glideX(m, dt, 130, 22, 298); if (m.drop && (m.tx === null || Math.abs(m.x - clamp(m.tx, 22, 298)) < 1.5)) { const go = m.tx !== null; m.drop = false; m.aim = null; if (go) this.press(m); } } } else if (m.st === 'down' && m.clk > .7) { const q = m.toys.map(a => [Math.abs(a.x - m.hx), a]).sort((a, b) => a[0] - b[0])[0]; m.got = null; if (q && q[0] < [9, 7.5, 6][g.lv]) { m.got = q[1]; m.toys = m.toys.filter(a => a !== q[1]); } else noise(.05, .08); m.st = 'up'; m.clk = 0; } else if (m.st === 'up' && m.clk > .8) { if (m.got) win(m, m.hx, 90, 1, '뽑았다!'); m.got = null; m.st = 'move'; if (--m.n <= 0) end(m); } },
     hud: m => `${m.score}개 · ${m.n}번 남음`,
     paint(m) { bg(this.bg); R(4, 24, 312, 6, '#59606f'); R(0, 200, W, 40, '#7a4a8a'); R(0, 200, W, 3, '#dfa0f0'); for (const q of m.toys) sp(this.T[q.k], q.x, 190, 28); const x = m.st === 'move' ? this.cx(m) : m.hx, d = m.st === 'down' ? m.clk / .7 : m.st === 'up' ? 1 - m.clk / .8 : 0, y = 56 + 112 * clamp(d, 0, 1), o = m.st === 'up' ? 6 : 12; R(x - 1, 28, 2, y - 28, '#c9cfdb'); R(x - 8, y - 6, 16, 8, '#ffd84a'); line(x - 6, y, x - o, y + 12, 3, '#c9cfdb'); line(x + 6, y, x + o, y + 12, 3, '#c9cfdb'); line(x - o, y + 12, x - o + 4, y + 18, 3, '#c9cfdb'); line(x + o, y + 12, x + o - 4, y + 18, 3, '#c9cfdb'); if (m.got && m.st === 'up') sp(this.T[m.got.k], x, y + 20, 28); },
   });
@@ -1842,10 +1864,10 @@ gen('still', '추억의 놀이', '살금살금', ['무궁화꽃이 피었습니�
 
 gen('land', '오락실', '착륙하기', ['달 착륙선|🚀 🌕|space', '열기구 내리기|🎈 🏕️|desert', '헬리콥터 구조|🚁 🏥|city'],
   [['', '착륙장에 살살 내려요', {}], ['바람 부는 하늘', '옆바람이 밀어요', { wind: 1 }], ['연료 부족', '연료가 절반뿐이에요', { low: 1 }]], {
-    pad: PAD2, unit: '번', goal: [4, 3, 1], help: '누르고 있으면 위로 떠올라요. 좌우 화살표(A, D)로 옆으로 움직여요. 속도 표시가 초록일 때 노란 착륙장에 내리세요. 다섯 번 도전해요.', label: () => '분사!', press() {}, key() {},
+    pad: PAD2, unit: '번', goal: [4, 3, 1], help: '빨간 버튼이나 스페이스바를 누르고 있으면 떠오르고, 좌우 화살표(A, D)로 옆으로 움직여요. 화면을 누르면 손가락 쪽으로 가고, 기체보다 위를 누르면 떠올라요. 속도 표시가 초록일 때 노란 착륙장에 내리세요. 다섯 번 도전해요.', label: () => '분사!', press() {}, key() {},
     init(m) { m.n = 0; this.next(m); }, next(m) { m.st = 'fly'; m.y = 46; m.x = rnd(50, 270); m.vx = rnd(-15, 15); m.vy = 0; m.fuel = 1; m.pad = rnd(50, 270); m.w = [30, 24, 19][g.lv]; m.wind = this.O.wind ? flip2() * rnd(7, 13) : 0; m.clk = 0; },
     soft: m => m.vy < 42 && Math.abs(m.vx) < 30,
-    tick(m, dt) { m.clk += dt; if (m.st !== 'fly') { if (m.clk > 1.1) ++m.n === 5 ? end(m) : this.next(m); return; } const up = m.fuel > 0 && (held.has('Space') || held.has('ArrowUp')), d = dirX(); m.vy += (34 * hard() - (up ? 92 : 0)) * dt; if (up) { m.fuel -= dt / (this.O.low ? 2.6 : 5.5); } m.up = up; if (m.fuel > 0 && d) { m.vx += d * 48 * dt; m.fuel -= dt / 22; } m.vx += m.wind * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y < 30) { m.y = 30; m.vy = Math.max(0, m.vy); } if (m.x < 12 || m.x > 308) { m.vx *= -.5; m.x = clamp(m.x, 12, 308); } if (m.y >= 190) { const ok = Math.abs(m.x - m.pad) < m.w && this.soft(m); m.y = 190; m.st = ok ? 'ok' : 'bad'; m.clk = 0; if (ok) { win(m, m.x, 150, 1, '착륙 성공!'); sfx.good(); } else hurt(m, m.x, 150, this.soft(m) ? '빗나갔어요' : '쿵!'); } },
+    tick(m, dt) { m.clk += dt; if (m.st !== 'fly') { if (m.clk > 1.1) ++m.n === 5 ? end(m) : this.next(m); return; } const f = tip(), up = m.fuel > 0 && (held.has('ArrowUp') || (held.has('Space') && (!f || f.y < m.y + 8))), d = dirX() || (f && Math.abs(f.x - m.x) > 12 ? Math.sign(f.x - m.x) : 0); m.vy += (34 * hard() - (up ? 92 : 0)) * dt; if (up) { m.fuel -= dt / (this.O.low ? 2.6 : 5.5); } m.up = up; if (m.fuel > 0 && d) { m.vx += d * 48 * dt; m.fuel -= dt / 22; } m.vx += m.wind * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.y < 30) { m.y = 30; m.vy = Math.max(0, m.vy); } if (m.x < 12 || m.x > 308) { m.vx *= -.5; m.x = clamp(m.x, 12, 308); } if (m.y >= 190) { const ok = Math.abs(m.x - m.pad) < m.w && this.soft(m); m.y = 190; m.st = ok ? 'ok' : 'bad'; m.clk = 0; if (ok) { win(m, m.x, 150, 1, '착륙 성공!'); sfx.good(); } else hurt(m, m.x, 150, this.soft(m) ? '빗나갔어요' : '쿵!'); } },
     hud: m => `${m.score}번 성공 · ${Math.min(5, m.n + 1)}/5`,
     paint(m) { bg(this.bg); R(m.pad - m.w, 203, m.w * 2, 5, '#ffd84a'); R(m.pad - m.w, 208, m.w * 2, 3, '#8a6a1a'); sp(this.T[1], m.pad, 224, 22); if (this.T[0] === '🚀') { c.save(); c.translate(Math.round(m.x), Math.round(m.y)); c.rotate(-Math.PI / 4); sp(this.T[0], 0, 0, 30); c.restore(); } else sp(this.T[0], m.x, m.y, 32); if (m.up && m.st === 'fly') { R(m.x - 3, m.y + 15, 6, 6 + Math.random() * 8, '#ffd84a'); R(m.x - 1, m.y + 15, 2, 12, '#ff7a1a'); } text('연료', 8, 26, 12, '#fff', 'left', '#2a1c1a'); bar(38, 28, 70, 9, m.fuel, '#4cba55'); text('속도', 206, 26, 12, '#fff', 'left', '#2a1c1a'); bar(236, 28, 70, 9, m.vy / 84, this.soft(m) ? '#4cba55' : '#e0402f'); if (m.wind) text(m.wind > 0 ? '바람 ▶' : '◀ 바람', 160, 26, 12, '#fff', 'center', '#2a1c1a'); },
   });

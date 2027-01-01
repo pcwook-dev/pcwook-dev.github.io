@@ -81,6 +81,30 @@ html:has(.wide){overflow:hidden}
 .phone.wide.desk #tabs{padding-top:12px}.desk.wide #tabs>*,.phone.wide.desk .brand button{min-height:46px;font-size:16px}.phone.wide.desk .brand{padding-top:12px;gap:8px}
 .phone.wide.desk #tabs #tab-home{min-height:60px;font-size:21px}.phone.wide.desk .lv button{min-height:46px;font-size:15px;letter-spacing:0}.phone.wide.desk #tactics button,.phone.wide.desk #uni{min-height:min(76px,var(--h)*.1);font-size:18px}.phone.wide.desk #dpad button{font-size:24px;min-height:min(90px,var(--h)*.11)}
 .phone.wide.desk #steal{min-height:min(90px,var(--h)*.12);font-size:20px}.phone.wide.desk #swing{min-height:min(150px,var(--h)*.18);font-size:22px}.desk #dpad,.desk #kinds,.desk #swing,.desk #tactics,.desk #uni{margin-bottom:14px!important}
+/* 세로로 든 휴대폰과 태블릿: 왼손은 화살표, 오른손은 빨간 버튼 */
+.phone.ingame{--b:clamp(64px,11dvh,104px)}#dpad button.on{background:#ffd84a;color:#2b2420}
+.phone.ingame:not(.wide) .tube{width:min(100%,max(240px,(100dvh - 262px)*4/3));margin:0 auto}
+.phone.ingame:not(.wide) .pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.phone:not(.wide) .pad>*{grid-column:1/-1;max-width:none}
+.phone:not(.wide) #swing,.phone:not(.wide) #steal{min-height:var(--b);font-size:19px;width:100%}
+.phone:not(.wide) #steal:not([hidden]){grid-column:span 2;padding:0 6px}.phone:not(.wide) #steal:not([hidden])+#swing{grid-column:span 4}
+.phone:not(.wide) #dpad{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1}.phone:not(.wide) #dpad button{min-width:0;min-height:var(--b);font-size:26px;border-radius:14px}
+.phone:not(.wide) #dpad:has([data-key=ArrowUp]:not([hidden])),.phone:not(.wide) #dpad:has([data-key=ArrowDown]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+.phone:not(.wide) #dpad [data-key=ArrowUp]{grid-area:1/2}.phone:not(.wide) #dpad:has([data-key=ArrowUp]:not([hidden])) button:not([data-key=ArrowUp]){grid-row:2}.phone:not(.wide) #dpad [data-key=ArrowLeft]{grid-column:1}.phone:not(.wide) #dpad [data-key=ArrowDown]{grid-column:2}
+.phone:not(.wide) .pad:has(#swing:not([hidden])) #dpad:not([hidden]){grid-column:1/4}.phone:not(.wide) .pad:has(#steal:not([hidden])):has(#swing:not([hidden])) #dpad{grid-row:span 2}
+.phone:not(.wide) .pad:has(#dpad:not([hidden])) #steal:not([hidden]),.phone:not(.wide) .pad:has(#dpad:not([hidden])) #swing:not([hidden]){grid-column:4/7}
+.phone:not(.wide) .pad:has(#dpad:not([hidden])):has(#swing:not([hidden])) #steal:not([hidden]){min-height:calc(var(--b)*.72)}
+.phone:not(.wide) .pad:has(#swing[hidden]) #dpad{width:min(100%,420px);justify-self:center}
+.phone:not(.wide) #dpad:not([hidden])~#levels{margin-top:6px}
+/* 화살표가 셋이면 화살표 자리를 넓게 */
+.phone:not(.wide) .pad:has(#swing:not([hidden])):has(#dpad:not([hidden]) [data-key=ArrowDown]:not([hidden])) #dpad:not([hidden]){grid-column:1/5}.phone:not(.wide) .pad:has(#swing:not([hidden])):has(#dpad:not([hidden]) [data-key=ArrowDown]:not([hidden])) :is(#swing,#steal):not([hidden]){grid-column:5/7;padding:0 4px}
+.phone.ingame:not(.wide) #dpad#dpad button{min-height:var(--b)}.phone :is(#prev,#nextgame){min-width:44px;padding-left:0;padding-right:0}
+@media (min-width:340px) and (min-height:340px){.phone.wide:not(.tablet):not(.desk) :is(#mute,#fav,#big){min-height:44px}.phone.wide:not(.tablet):not(.desk) :is(#pick,#levels button){min-height:36px}}
+.phone:not(.wide) .pad:has(#swing[hidden]):has(#steal:not([hidden])) #dpad:not([hidden]){grid-column:1/5;width:100%}.phone:not(.wide) .pad:has(#swing[hidden]):has(#dpad:not([hidden])) #steal:not([hidden]){grid-column:5/7;align-self:end;padding:0 4px}
+/* 태블릿 */
+.tablet.ingame{--b:clamp(84px,10dvh,120px)}.tablet.ingame:not(.wide) .tube{width:min(100%,(100dvh - 470px)*4/3)}.tablet.ingame:not(.wide) .pad{padding:18px 24px;gap:14px}.tablet.ingame:not(.wide) :is(.lv button,#uni){min-height:58px;font-size:19px}.tablet.ingame:not(.wide) :is(#swing,#steal){font-size:24px}.tablet #help{font-size:17px}
+.tablet.ingame:not(.wide) #tabs{padding:8px 24px;gap:8px}.tablet.ingame:not(.wide) .brand{padding:8px 24px}.tablet .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.phone.wide.tablet #dpad button{min-height:min(120px,var(--h)*.17);font-size:30px}.phone.wide.tablet #dpad :is([data-key=ArrowUp],[data-key=ArrowDown]){min-height:min(84px,var(--h)*.12)}
+.phone.wide.tablet #swing{min-height:min(190px,var(--h)*.25);font-size:22px;padding:0 6px}.phone.wide.tablet :is(#dpad,#kinds,#swing,#tactics,#uni){margin-bottom:8dvh!important}.phone.wide.tablet.turn :is(#dpad,#kinds,#swing,#tactics,#uni){margin-bottom:8vw!important}
 </style></head>
 <body>
 <nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">🏠 홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
@@ -135,7 +159,7 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), screen = cv.getContext('2d');
 let K = 1, wantK = 1, topK = 6, slow = 0;
 { const raw = screen.setTransform.bind(screen); screen.setTransform = (a, b, c, d, e, f) => raw(a * K, b * K, c * K, d * K, e * K, f * K); }
-const measure = () => { const w = cv.clientWidth * devicePixelRatio; wantK = w ? clamp(Math.ceil(w / 320 - .02), 1, Math.min(topK, document.body.classList.contains('phone') && !document.body.classList.contains('desk') ? 4 : 6)) : 1; };
+const measure = () => { const w = cv.clientWidth * devicePixelRatio; wantK = w ? clamp(Math.ceil(w / 320 - .02), 1, Math.min(topK, document.body.classList.contains('phone') && !document.body.classList.contains('tablet') && !document.body.classList.contains('desk') ? 4 : 6)) : 1; };
 function setK(k) { if (k === K) return; K = k; cv.width = W * K; cv.height = H * K; screen.imageSmoothingEnabled = false; screen.setTransform(1, 0, 0, 1, 0, 0); cv.classList.toggle('fine', K > 1); }
 function sharpen(ms) {  // 화면 크기에 맞추고, 기기가 힘들어하면 한 단계씩 낮춤
   slow = ms > 27 && ms < 200 ? slow + 1 : Math.max(0, slow - 2); if (slow > 80 && K > 2) { topK = K - 1; slow = 0; measure(); } setK(wantK);
@@ -258,6 +282,8 @@ const HELP = {
   match: '3회 동안 번갈아 치고 던져요. 이기면 1학년 동, 3학년 은, 6학년 금메달! 3아웃이 되거나 한 번에 5점을 내면 공수교대! 학년은 경기 중에도 바꿀 수 있어요.',
   solo: '3아웃이 될 때까지 쳐서 최고 기록에 도전하세요.',
 };
+const SWAP = [['위쪽 화살표(W, 빨간 버튼)로', '빨간 버튼으로'], ['위쪽 키(점프 버튼)로', '점프 버튼으로'], ['스페이스바(쿵 버튼)는', '쿵 버튼은'], ['스페이스바(빨간 버튼)로', '빨간 버튼으로'], ['스페이스바(빨간 버튼)를', '빨간 버튼을'], ['(스페이스바, 빨간 버튼)', '(빨간 버튼)'], ['(E 키, 노란 버튼)', '(노란 버튼)'], ['빨간 버튼이나 스페이스바를', '빨간 버튼을'], ['스페이스바나 빨간 버튼', '빨간 버튼'], ['빨간 버튼, 스페이스바, 화면 터치', '빨간 버튼이나 화면 터치'], ['빨간 버튼, 화면 터치, 스페이스바로', '빨간 버튼이나 화면 터치로'], ['마우스로 조준해 누르거나 화면의', '화면의'], ['왼쪽, 오른쪽 방향키(WASD)나 아래 화살표 버튼', '왼쪽, 오른쪽 화살표 버튼'], ['좌우 방향키(WASD)나', '◀ ▶ 버튼이나'], ['방향키(WASD)로', '화살표 버튼으로'], ['방향키나 화면 터치로', '화면 터치로']];
+const plain = s => { if (!document.body.classList.contains('phone') || !matchMedia('(pointer:coarse)').matches) return s; for (const [a, b] of SWAP) s = s.replace(a, b); return s.replace(/ ?\((?:WASD|[A-Z](?:, [A-Z])*)\)/g, '').split('\n').filter(l => !/^(키보드|컴퓨터에서는|방향키|가운데 줄은 스페이스바|화살표로 칸을 고르고 스페이스바)/.test(l)).join('\n'); };
 const put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
 function controls() {  // 화면 아래 버튼과 안내문을 지금 상황에 맞춤
   const mark = (sel, on) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', on(b.dataset)));
@@ -265,7 +291,7 @@ function controls() {  // 화면 아래 버튼과 안내문을 지금 상황에 
   const menu = ['title', 'over', 'team'].includes(g.mode), def = !menu && defending();
   put($('modes'), 'hidden', !menu || g.mode === 'team'); if (g.mode === 'team') put($('levels'), 'hidden', true); put($('kinds'), 'hidden', !def); put($('steal'), 'hidden', menu); put($('tactics'), 'hidden', menu || def); put($('uni'), 'hidden', !menu || g.mode === 'team'); put($('steal'), 'textContent', def ? '견제구' : '도루');
   put($('swing'), 'textContent', g.mode === 'title' ? '시작' : g.mode === 'team' ? '다 골랐어요!' : g.mode === 'over' ? '다시 하기' : !def ? { bunt: '톡 맞히기!', sac: '멀리 띄우기!' }[g.plan] || '휘두르기' : g.mode === 'gauge' ? '지금 던지기!' : g.mode === 'aim' ? '투구 준비' : '수비 중');
-  put($('help'), 'textContent', g.mode === 'team' ? HELP.team : menu ? (g.match ? HELP.match : HELP.solo) : def ? HELP.pitch : HELP.bat);
+  put($('help'), 'textContent', plain(g.mode === 'team' ? HELP.team : menu ? (g.match ? HELP.match : HELP.solo) : def ? HELP.pitch : HELP.bat));
   mark('[data-match]', d => !!+d.match === g.match); mark('[data-kind]', d => d.kind === g.kind); mark('[data-plan]', d => d.plan === g.plan);
 }
 function newGame() {
@@ -691,8 +717,8 @@ const held = new Set(); addEventListener('keyup', e => held.delete(code(e))); ad
 let big = false;
 function spot(e) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; return unbend(...(document.body.classList.contains('turn') ? [y * W, (1 - x) * H] : [x * W, y * H])); }
 function fit() {
-  const phone = Math.min(innerWidth, innerHeight) <= 500 && (innerWidth <= 500 || navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches || /Android|iPhone|Mobile/i.test(navigator.userAgent)), on = phone && sport !== 'home', flat = innerWidth > innerHeight, k = document.body.classList;
-  const desk = !phone && big && sport !== 'home'; k.toggle('desk', desk); k.toggle('phone', phone || desk); k.toggle('low', phone && Math.min(innerWidth, innerHeight) < 330); k.toggle('ingame', on || desk); k.toggle('wide', desk ? flat : on && (flat || big)); k.toggle('turn', on && big && !flat); $('big').textContent = big ? '작게 보기' : '크게 보기';
+  const small = Math.min(innerWidth, innerHeight) <= 500, tablet = !small && navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches, phone = tablet || small && (innerWidth <= 500 || navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches || /Android|iPhone|Mobile/i.test(navigator.userAgent)), on = phone && sport !== 'home', flat = innerWidth > innerHeight, k = document.body.classList;
+  const desk = !phone && big && sport !== 'home'; k.toggle('tablet', tablet); k.toggle('desk', desk || (tablet && on && (flat || big))); k.toggle('phone', phone || desk); k.toggle('low', phone && Math.min(innerWidth, innerHeight) < 330); k.toggle('ingame', on || desk); k.toggle('wide', desk ? flat : on && (flat || big)); k.toggle('turn', on && big && !flat); $('big').textContent = big ? '작게 보기' : '크게 보기';
   $('big').title = phone ? '' : 'Z 키를 눌러도 돼요'; $('big').hidden = phone && !big && (flat ? !document.fullscreenEnabled : !document.fullscreenEnabled && (innerHeight - 228) < innerWidth * 1.08);  // 눌러도 안 커지는 화면에서는 숨김
 }
 async function setBig(on) {
@@ -754,6 +780,12 @@ const touch = new Map(), hold = (e, key) => { touch.set(e.pointerId, key); held.
 addEventListener('pointerup', () => { try { ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume(); } catch {} });  // 아이폰은 손을 뗄 때 소리가 켜짐
 $('stage').addEventListener('contextmenu', e => e.preventDefault());
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { const k = touch.get(e.pointerId); touch.delete(e.pointerId); if (k && ![...touch.values()].includes(k)) held.delete(k); });
+const litKeys = () => { const on = [...touch.values()]; document.querySelectorAll('[data-key]').forEach(b => b.classList.toggle('on', on.includes(b.dataset.key))); };
+for (const n of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(n, () => setTimeout(litKeys, 0));
+$('dpad').addEventListener('pointermove', e => {
+  const old = touch.get(e.pointerId); if (!old) return; const key = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-key]')?.dataset.key; if (!key || key === old) return;
+  touch.set(e.pointerId, key); held.add(key); if (![...touch.values()].includes(old)) held.delete(old); tapKey(key); litKeys();
+});
 function tapKey(key) { const G = MINI[sport], m = play[sport]; if (G && G.key && m.mode === 'play') G.key(m, seenKey(key)); }
 function point(e) { const G = MINI[sport]; if (G && G.point) G.point(play[sport], ...spot(e), e.pointerType === 'touch'); }
 document.querySelectorAll('[data-key]').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); hold(e, b.dataset.key); tapKey(b.dataset.key); }); b.addEventListener('click', e => { if (e.detail === 0) tapKey(b.dataset.key); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
@@ -2817,8 +2849,8 @@ function stepMini(dt) { const G = MINI[sport], m = play[sport]; g.clock += dt; i
 function miniControls() {
   const G = MINI[sport], m = play[sport]; for (const id of ['modes', 'kinds', 'tactics', 'uni']) put($(id), 'hidden', true);
   const on = m.mode === 'play'; put($('levels'), 'hidden', !!G.arcade && on); put($('dpad'), 'hidden', !(G.pad && on)); if (G.pad) document.querySelectorAll('[data-key]').forEach(b => put(b, 'hidden', !G.pad.includes(b.dataset.key)));
-  put($('steal'), 'hidden', !G.alt); if (G.alt) { put($('steal'), 'textContent', G.altLabel); put($('steal'), 'disabled', m.mode !== 'play'); }
-  put($('swing'), 'textContent', m.mode === 'title' ? '시작' : m.mode === 'over' ? '다시 하기' : G.label(m)); put($('swing'), 'hidden', on && !!G.idle); put($('help'), 'textContent', G.help.replace(/([요!]\.?) /g, '$1\n'));
+  put($('steal'), 'hidden', !G.alt || !on); if (G.alt) { put($('steal'), 'textContent', G.altLabel); put($('steal'), 'disabled', m.mode !== 'play'); }
+  put($('swing'), 'textContent', m.mode === 'title' ? '시작' : m.mode === 'over' ? '다시 하기' : G.label(m)); put($('swing'), 'hidden', on && !!G.idle); put($('help'), 'textContent', plain(G.help.replace(/([요!]\.?) /g, '$1\n')));
 }
 function drawMedal(x, y, r, n) { line(x - r, y - r * 2, x, y - r * .6, r * .5, '#e0402f'); line(x + r, y - r * 2, x, y - r * .6, r * .5, '#3559b8'); disc(x, y, r + 1, '#2a1c1a'); disc(x, y, r, MEDAL_COL[n]); disc(x - r * .3, y - r * .3, r * .3, '#fff'); }
 function drawMini() {

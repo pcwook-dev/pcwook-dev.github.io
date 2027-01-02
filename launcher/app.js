@@ -11,22 +11,22 @@ const SEESAW = [
   ['쌀 한 가마', 80, 2, 1.7, '오, 가볍게 뜨네', ''],
   ['호랑이', 240, 9, 2.4, '얘가 왜 여기 있어?', ''],
   ['한우', 720, 45, 3.1, '소는 반칙이지!', '우리 동네 다 보인다'],
-  ['승합차', 2160, 210, 3.9, '사람 살려!', '저기 우리 집 아니야?'],
-  ['코끼리', 6480, 900, 4.7, '코끼리는 어디서 났어!', '길이 실처럼 보여'],
-  ['레미콘', 19440, 4200, 5.6, '구름 뚫는다!', '귀가 먹먹해'],
-  ['향고래', 58320, 21000, 6.4, '고래가 왜 하늘에서 떨어져!', '숨이 안 쉬어져'],
-  ['여객기', 174960, 98000, 7.2, '여기 우주 아니야?', '이제 그만할래'],
+  ['승합차', 2160, 110, 4.2, '사람 살려!', '저기 우리 집 아니야?'],
+  ['코끼리', 6480, 260, 5, '코끼리는 어디서 났어!', '길이 실처럼 보여'],
+  ['레미콘', 19440, 620, 5.6, '어디까지 가는 거야!', '귀가 먹먹해'],
+  ['향고래', 58320, 1700, 6.2, '고래가 왜 하늘에서 떨어져!', '구름까지 뚫었어'],
+  ['여객기', 174960, 12000, 6.8, '비행기 높이까지 왔어!', '이제 그만할래'],
   ['동네 뒷산', null, 650000, 10.5, '산은 진짜 아니잖아!', '나 집에 갈래']
 ];
 const JUMP = [
   ['', 0, 2, 1.3, '', ''], ['', 0, 6, 1.7, '', ''], ['', 0, 18, 2.2, '어? 좀 높은데?', ''], ['', 0, 54, 2.8, '우리 동네 다 보인다', ''],
   ['', 0, 162, 3.5, '집들이 장난감 같아', '내려가는 게 더 무서워!'], ['', 0, 486, 4.2, '방방이 안 보여!', '제대로 떨어지는 거 맞아?'], ['', 0, 1458, 5, '어디까지 가는 거야', '이거 언제 내려가'],
-  ['', 0, 4374, 5.8, '구름 뚫는다!', '제발 살살 내려줘'], ['', 0, 13122, 6.6, '비행기 다니는 데잖아!', '귀가 먹먹해'], ['', 0, 39366, 8, '아직도 올라간다고?', '우주 갈 뻔했다']
+  ['', 0, 4374, 5.8, '구름 뚫는다!', '제발 살살 내려줘']
 ];
 // 처음 PAN초 동안 동네를 한 바퀴 둘러본다. 손대면 멈추고 직접 둘러볼 수 있다
-const PAN = 9, LOOK0 = 16; let lookH = LOOK0, lookTilt = .02; let baseYaw = 0, panAng = 0, lookPitch = 0, manual = false;
+const FLY = 60, PAN = 9, LOOK0 = 16; let lookH = LOOK0, lookTilt = .02; let baseYaw = 0, panAng = 0, lookPitch = 0, manual = false;
 let STEPS, DROP, LAND, TOTAL, mode = 'seesaw';
-function setMode(m) { mode = m; STEPS = m === 'jump' ? JUMP : SEESAW; [DROP, LAND] = m === 'jump' ? [.45, .3] : [1.25, .75]; let t = PAN + 1.2; for (const s of STEPS) { s.t0 = t; t += DROP + s[3] + LAND; } TOTAL = t + 2; }
+function setMode(m) { mode = m; STEPS = m === 'seesaw' ? SEESAW : JUMP; [DROP, LAND] = m === 'jump' ? [.45, .3] : [1.25, .75]; let t = PAN + 1.2; for (const s of STEPS) { s.t0 = t; t += DROP + s[3] + LAND; } TOTAL = m === 'fly' ? PAN + FLY + 4 : t + 2; }
 setMode('seesaw');
 
 const fitYard = (bs, spot, yaw) => {
@@ -287,7 +287,48 @@ for (let i = 0; i < 46; i++) { const a = i * 2.39996, hi = i % 2, r = (hi ? 9000
 const stepAt = t => { let k = -1; for (let i = 0; i < STEPS.length; i++) if (t >= STEPS[i].t0) k = i; return k; };
 const altOf = (i, u) => { const top = STEPS[i][2], p = 1 + Math.log10(top + 1) * .42; return top * Math.pow(Math.sin(Math.PI * clamp(u, 0, 1)), p); };
 let hud = {};
-function pose(t) {
+/* ---------- 비행: 동네 위를 직접 날며 풍선을 터뜨린다 ---------- */
+const air = new THREE.Group(); air.visible = false; scene.add(air);
+const BN = 14, balloons = Array.from({ length: BN }, (_, i) => { const g = new THREE.Group(), c = ['#ef4b3a', '#ffd23e', '#2f9c95', '#3f78c9', '#f58ab0'][i % 5]; ball(g, c, 4, 4.8, 4, 0, 0, 0); add(g, new THREE.ConeGeometry(.8, 1.2, 12), c, 0, -5.1, 0); cyl(g, '#f4f1e8', .06, .06, 7, 0, -9, 0); ball(g, '#fff', .7, 1, .3, -1.5, 1.9, 3.3); air.add(g); return g; });
+const bits = Array.from({ length: 26 }, (_, i) => { const m = box(air, ['#ef4b3a', '#ffd23e', '#2f9c95', '#3f78c9', '#fff'][i % 5], .7, .5, .1, 0, 0, 0); m.visible = false; m.castShadow = false; return m; });
+let fl = null, stick = { x: 0, y: 0 }, boost = false, best = 0; try { best = +localStorage.getItem('bestBalloons') || 0; } catch { }
+const flying = () => mode === 'fly' && time >= PAN;
+function startFly() {
+  fl = { x: 0, z: 0, h: Math.max(lookH + 10, 38), hd: baseYaw, p: 0, turn: 0, v: 30, n: 0, tg: 0, up: 0, near: 0, popT: 9, say: '풍선을 터뜨리세요!', sayT: 2.5, frame: 0, done: false, list: balloons };
+  let a = baseYaw; balloons.forEach((b, i) => { a += (i % 2 ? 1 : -1) * (.5 + Math.random() * .9); const r = 110 + i * 34 + Math.random() * 40; b.userData = { x: Math.sin(i ? a : baseYaw) * r, z: -Math.cos(i ? a : baseYaw) * r, up: i ? 30 + Math.random() * 38 : fl.h, g: 0, on: true }; b.visible = true; }); bits.forEach(m => m.visible = false); stick = { x: 0, y: 0 };
+}
+const relGround = (x, z) => { if (!realOn) return 0; const h = real.S.globe.getHeight(real.C.Cartographic.fromDegrees(real.lon + x / (D2R * R * Math.cos(real.lat * D2R)), real.lat - z / (D2R * R))); return Number.isFinite(h) ? h - real.g : null; };
+function stepFly(dt) {
+  if (!fl) startFly(); const left = PAN + FLY - time; if (left <= 0) { if (!fl.done) { fl.done = true; fl.rec = fl.n > best; if (fl.rec) { best = fl.n; try { localStorage.setItem('bestBalloons', best); } catch { } } tone(520, 1040, .5, .25, 'triangle'); } dt *= .25; }
+  const sx = clamp(stick.x + held, -1, 1), sy = clamp(stick.y + heldP, -1, 1), e = 1 - Math.exp(-dt * 5); fl.turn = lerp(fl.turn, sx, e); fl.p = lerp(fl.p, sy * .55, e); fl.v = lerp(fl.v, boost ? 72 : 32, 1 - Math.exp(-dt * 2.5)); fl.hd += fl.turn * dt * 1.25;
+  fl.x += Math.sin(fl.hd) * fl.v * dt; fl.z -= Math.cos(fl.hd) * fl.v * dt; fl.h += Math.sin(fl.p) * fl.v * 1.1 * dt;
+  // 앞에 건물이 가까우면 지붕 위로 솟구친다
+  if (realOn && ++fl.frame % 5 === 0) { let d = 999; try { const S = real.S, p = S.pickPosition(new real.C.Cartesian2(S.canvas.clientWidth / 2, S.canvas.clientHeight * .5)); if (p) d = real.C.Cartesian3.distance(p, S.camera.positionWC); } catch { } if (d < fl.v * 1.15 + 8) { if (fl.near <= 0 && d < 40) { fl.say = '아슬아슬!'; fl.sayT = 1; } fl.near = .55; } const g = relGround(fl.x, fl.z); if (g !== null) fl.tg = g; for (const b of balloons) { const u = b.userData; if (u.on && fl.frame % 50 === 0) { const q = relGround(u.x, u.z); if (q !== null) u.g = q; } } }
+  fl.near -= dt; fl.up = lerp(fl.up, fl.near > 0 ? 34 : 0, 1 - Math.exp(-dt * 6)); fl.h = clamp(fl.h + fl.up * dt, fl.tg + 14, fl.tg + 420);
+  fl.sayT -= dt; fl.popT += dt;
+  for (const b of balloons) { const u = b.userData; if (!u.on || fl.done) continue; const y = u.g + u.up; if (Math.hypot(u.x - fl.x, (y - fl.h) * .65, u.z - fl.z) < 19) { u.on = false; b.visible = false; fl.n++; fl.popT = 0; fl.pop = [u.x, y, u.z]; fl.say = fl.n === BN ? '전부 터뜨렸다!' : ['팡!', '좋았어!', '나이스!', '하나 더!'][fl.n % 4]; fl.sayT = .9; tone(900, 180, .12, .5, 'square'); tone(660 + fl.n * 40, 1320, .25, .2, 'triangle'); try { navigator.vibrate?.(25); } catch { } if (fl.n === BN) time = Math.max(time, PAN + FLY); } }
+}
+function poseFly(t) {
+  if (!fl) startFly(); rig.visible = tramp.visible = yard.visible = clouds.visible = false; items.forEach(g => g.visible = false); body.visible = air.visible = true; bld.visible = true; panAng = 0;
+  cam.position.set(fl.x, fl.h, fl.z); cam.rotation.set(clamp(fl.p * .8 - .12 + lookPitch * 0, -1.2, 1), -fl.hd, -fl.turn * .32); world.rotation.y = 0;
+  sky.position.copy(cam.position); stars.position.copy(cam.position); stars.material.color.setScalar(0); sky.material.uniforms.sp.value = 0; sky.material.uniforms.dip.value = Math.acos(R / (R + Math.max(fl.h, 1))); haze.value = 16000; hazeCol.value.setRGB(dusk ? .97 : .78, dusk ? .70 : .88, dusk ? .56 : .96);
+  body.position.copy(cam.position); body.rotation.set(cam.rotation.x * .9 + .12, -fl.hd, cam.rotation.z); for (const [L] of legs) L.rotation.x = -1.5; for (const [A, s] of arms) A.rotation.set(.1 + Math.sin(t * 3 + s) * .03 + (boost ? .05 : 0), s * .2 - fl.turn * .12, 0);
+  for (const b of balloons) { const u = b.userData; b.position.set(u.x, u.g + u.up + Math.sin(t * 1.5 + u.x) * 1.2, u.z); b.rotation.y = -fl.hd; }
+  bits.forEach((m, i) => { m.visible = fl.popT < .9; if (!m.visible) return; const a = i * 2.4, q = fl.popT; m.position.set(fl.pop[0] + Math.cos(a) * q * (6 + i % 5 * 3) + Math.sin(fl.hd) * q * fl.v, fl.pop[1] + Math.sin(i * 1.7) * q * 12 - q * q * 9, fl.pop[2] + Math.sin(a) * q * (6 + i % 4 * 3) - Math.cos(fl.hd) * q * fl.v); m.rotation.set(t * 7 + i, t * 5, i); });
+  hud = { k: 0, h: fl.h - fl.tg, cap: '', white: 0, lt: 0, t, u: 0 };
+}
+function drawFly() {
+  const left = Math.max(0, PAN + FLY - time);
+  if (boost && !fl.done) { cx.strokeStyle = 'rgba(255,255,255,.4)'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 2.4 + Math.floor(time * 24) * 1.7, r = 400 + i * 97 % 240; cx.moveTo(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r * 1.35); cx.lineTo(W / 2 + Math.cos(a) * (r + 130), H / 2 + Math.sin(a) * (r + 130) * 1.35); } cx.stroke(); }
+  if (fl.done) { txt(`풍선 ${fl.n}개!`, W / 2, H * .36, 110, '#ffe14a'); txt(fl.rec ? '새 기록이에요' : `최고 기록 ${best}개`, W / 2, H * .36 + 78, 46, '#fff'); return; }
+  txt(`${fl.n} / ${BN}`, W / 2, 150, 84, '#ffe14a'); txt(`${Math.ceil(left)}초`, W / 2, 212, 42, left < 10 ? '#ff6b57' : '#fff'); if (fl.sayT > 0) txt(fl.say, W / 2, H * .36, 64, '#fff');
+  let nb = null, nd = 1e9; for (const b of balloons) { const u = b.userData, d = Math.hypot(u.x - fl.x, u.z - fl.z); if (u.on && d < nd) { nd = d; nb = u; } } if (!nb) return;
+  let a = Math.atan2(nb.x - fl.x, -(nb.z - fl.z)) - fl.hd; a = Math.atan2(Math.sin(a), Math.cos(a)); cx.save(); cx.translate(W / 2, 290); cx.rotate(a); cx.beginPath(); cx.moveTo(0, -34); cx.lineTo(24, 24); cx.lineTo(0, 10); cx.lineTo(-24, 24); cx.closePath(); cx.lineJoin = 'round'; cx.lineWidth = 9; cx.strokeStyle = 'rgba(15,20,30,.85)'; cx.stroke(); cx.fillStyle = '#fff'; cx.fill(); cx.restore(); const dy = nb.g + nb.up - fl.h; txt(Math.round(nd) + 'm' + (dy > 16 ? '  위로' : dy < -16 ? '  아래로' : ''), W / 2, 362, 30, '#fff');
+}
+// 올라가며 넘어서는 것들
+const MARKS = [[45, '15층 아파트'], [237, '남산서울타워'], [555, '롯데월드타워'], [1947, '한라산'], [8849, '에베레스트'], [100000, '우주의 시작']];
+function pose(t) { if (mode === 'fly' && t >= PAN) return poseFly(t); air.visible = false; poseRide(t); }
+function poseRide(t) {
   const k = stepAt(t); let h = 0, u = 0, tilt = TILT, pitch = -.12, shake = 0, white = 0, fly = 0, sag = .12; const J = mode === 'jump'; rig.visible = !J; tramp.visible = J; if (J) pitch = -.35; const lt = k < 0 ? 0 : t - STEPS[k].t0;
   items.forEach(g => g.visible = false); let cap = '';
   if (k >= 0) {
@@ -331,18 +372,20 @@ const fmt = h => h < 10 ? h.toFixed(1) : Math.round(h).toLocaleString('ko-KR');
 const wrap = s => { if (s.length < 15) return [s]; const w = s.split(' '); let a = '', i = 0; while (i < w.length && (a + w[i]).length <= s.length / 2 + 1) a += (a ? ' ' : '') + w[i++]; return a && i < w.length ? [a, w.slice(i).join(' ')] : [s]; };
 function draw() {
   for (const o of [sky, sea, world]) o.visible = !realOn;
-  if (realOn) { stars.visible = false; clouds.visible &&= hud.h > 700; lookReal(cam.position.y, cam.rotation.x, baseYaw + panAng - cam.rotation.y, -cam.rotation.z); renderReal(); cx.drawImage(real.S.canvas, 0, 0, W, H);
+  const fly = mode === 'fly' && hud.t >= PAN;
+  if (realOn) { stars.visible = false; clouds.visible &&= hud.h > 700; if (fly) { const { C, S } = real; S.camera.setView({ destination: C.Cartesian3.fromDegrees(real.lon + fl.x / (D2R * R * Math.cos(real.lat * D2R)), real.lat - fl.z / (D2R * R), real.g + fl.h), orientation: { heading: fl.hd, pitch: cam.rotation.x, roll: -cam.rotation.z } }); } else lookReal(cam.position.y, cam.rotation.x, baseYaw + panAng - cam.rotation.y, -cam.rotation.z); renderReal(); cx.drawImage(real.S.canvas, 0, 0, W, H);
     if (dusk) { cx.globalCompositeOperation = 'multiply'; cx.fillStyle = '#ffc59a'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over'; } } else stars.visible = true;
   if (!realOn || hud.t >= PAN) { gl.shadowMap.autoUpdate = hud.h < 60; gl.render(scene, cam); cx.drawImage(gl.domElement, 0, 0, W, H); } const { k, h, cap, white, lt, t } = hud;
   if (white > .01) { cx.fillStyle = `rgba(255,255,255,${white})`; cx.fillRect(0, 0, W, H); }
-  const v = lt > DROP && hud.u > 0 && hud.u < 1 ? Math.abs(Math.cos(Math.PI * hud.u)) * ss(25, 250, h) * (1 - ss(40000, 120000, h)) : 0;
+  const v = !fly && lt > DROP && hud.u > 0 && hud.u < 1 ? Math.abs(Math.cos(Math.PI * hud.u)) * ss(25, 250, h) * (1 - ss(40000, 120000, h)) : 0;
   if (v > .3) { cx.strokeStyle = `rgba(255,255,255,${(v - .3) * .75})`; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i < 34; i++) { const a = i * 2.39996 + Math.floor(t * 24) * 1.7, r = 430 + (i * 97 + Math.floor(t * 24) * 53) % 260, l = 90 + i % 5 * 45; cx.moveTo(W / 2 + Math.cos(a) * r, H * .5 + Math.sin(a) * r * 1.35); cx.lineTo(W / 2 + Math.cos(a) * (r + l), H * .5 + Math.sin(a) * (r + l) * 1.35); } cx.stroke(); }
-  const intro = STEPS[0].t0 + DROP; if (t < intro) wrap(cur.title).forEach((s, i) => txt(s, W / 2, 210 + i * 78, 62, i ? '#ffe14a' : '#fff'));
+  const intro = STEPS[0].t0 + DROP; if (fly) drawFly(); else if (t < intro) wrap(cur.title).forEach((s, i) => txt(s, W / 2, 210 + i * 78, 62, i ? '#ffe14a' : '#fff'));
   else {
     txt(fmt(h) + ' m', W / 2, 205, h > 500 ? 100 : 84, h > 500 ? '#ff6b57' : '#fff'); const S = STEPS[k], s = mode === 'jump' ? `이번 점프  ${S[2].toLocaleString('ko-KR')}m` : `${S[0]}  ${S[1] ? S[1].toLocaleString('ko-KR') : '???'}kg`; cx.font = `800 31px ${FONT}`; const w = cx.measureText(s).width + 44;
     cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath(); cx.roundRect(W / 2 - w / 2, 236, w, 54, 27); cx.fill(); cx.fillStyle = '#16202c'; cx.fillText(s, W / 2, 274);
     if (k && lt < (mode === 'jump' ? .9 : DROP)) { const z = 1 + Math.exp(-lt * 9) * .8; txt('×3', W - 130, 420, 104 * z, '#ffe14a'); }
   }
+  if (!fly && k >= 0 && hud.u > 0 && hud.u < .5) { const m = MARKS.findLast(m => h >= m[0]); if (m && h < m[0] * 2.6) { const s = `${m[1]}보다 높아요`; cx.font = `800 30px ${FONT}`; const w = cx.measureText(s).width + 40; cx.fillStyle = '#ffe14a'; cx.beginPath(); cx.roundRect(W / 2 - w / 2, 306, w, 50, 25); cx.fill(); cx.fillStyle = '#1b2422'; cx.textAlign = 'center'; cx.fillText(s, W / 2, 342); } }
   if (cap) txt(cap, W / 2, H * .6875, 46, '#fff');
   cx.textAlign = 'left'; cx.strokeStyle = 'rgba(15,20,30,.75)'; cx.fillStyle = '#fff';
   cx.font = `500 17px ${FONT}`; cx.lineWidth = 4; const cr = realOn ? '실사 3D 지도 © 국토교통부 브이월드' : cur.real ? '위성사진 © Esri, Maxar, Earthstar Geographics' + (cur.osm ? '  ·  건물 © OpenStreetMap' : '') : '위성사진을 불러오지 못한 화면'; cx.strokeText(cr, 28, H - 30); cx.fillText(cr, 28, H - 30);
@@ -357,7 +400,7 @@ function audio() {
 }
 const tone = (a, b, d, v, type = 'sine') => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(a, n); o.frequency.exponentialRampToValueAtTime(b, n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(mix); o.start(); o.stop(n + d); };
 function sounds(a, b) {
-  if (!ac) return; const hit = x => a < x && b >= x; STEPS.forEach((s, i) => { if (mode !== 'jump' && hit(s.t0)) tone(900, 220, DROP, .07); if (hit(s.t0 + DROP)) { tone(150 - i * 9, 32, .5 + i * .07, .8); tone(260, 900 + i * 110, .45, .12, 'triangle'); } if (hit(s.t0 + DROP + s[3])) tone(110, 35, .4, .7); });
+  if (!ac) return; if (mode === 'fly') { const n = ac.currentTime; wind.g.gain.setTargetAtTime(b < PAN ? 0 : fl?.done ? .05 : .1 + (fl?.v || 30) / 400, n, .1); wind.f.frequency.setTargetAtTime(350 + (fl?.v || 30) * 9, n, .1); mix.gain.value = snd ? 1 : 0; return; } const hit = x => a < x && b >= x; STEPS.forEach((s, i) => { if (mode !== 'jump' && hit(s.t0)) tone(900, 220, DROP, .07); if (hit(s.t0 + DROP)) { tone(150 - i * 9, 32, .5 + i * .07, .8); tone(260, 900 + i * 110, .45, .12, 'triangle'); } if (hit(s.t0 + DROP + s[3])) tone(110, 35, .4, .7); });
   const { h, u, lt, k } = hud, sp = k >= 0 && lt > DROP && u > 0 && u < 1 ? Math.abs(Math.cos(Math.PI * u)) : 0, n = ac.currentTime; wind.g.gain.setTargetAtTime(sp * .32 * Math.min(1, k / 4 + .1) * (1 - ss(30000, 110000, h)), n, .06); wind.f.frequency.setTargetAtTime(350 + sp * 900, n, .08); mix.gain.value = snd ? 1 : 0;
 }
 
@@ -373,11 +416,12 @@ function tune(n) {
 }
 let slow = 30, prevN = 0, place = null, held = 0, heldP = 0, drag = null, dirty = false;
 // 보는 방향 바꾸기: 둘러보는 중에 손대면 자동 회전을 멈추고 그 자리에서 직접 본다
-function turn(yaw, pitch) { if (time < PAN && !manual && !rec) { baseYaw += panAng; manual = true; ui(); } baseYaw += yaw; lookPitch = clamp(lookPitch + pitch, -1.4, 1.9); dirty = true; }
-$('depart').onclick = () => { audio(); if (!manual) baseYaw += panAng; manual = false; lookPitch = 0; time = PAN; playing = true; if (place) { fitYard(place[0], place[1], baseYaw); if (realOn) for (const T of trees) T.visible = false; } ui(); };
+function turn(yaw, pitch) { if (flying()) return; if (time < PAN && !manual && !rec) { baseYaw += panAng; manual = true; ui(); } baseYaw += yaw; lookPitch = clamp(lookPitch + pitch, -1.4, 1.9); dirty = true; }
+$('depart').onclick = () => { audio(); if (!manual) baseYaw += panAng; manual = false; lookPitch = 0; time = PAN; fl = null; playing = true; if (place) { fitYard(place[0], place[1], baseYaw); if (realOn) for (const T of trees) T.visible = false; } ui(); };
 out.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; out.setPointerCapture(e.pointerId); };
-out.onpointermove = e => { if (!drag || e.pointerId !== drag.id) return; const k = 1.5 / out.clientWidth, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; drag.on = true; turn(-dx * k, dy * k); drag.x = e.clientX; drag.y = e.clientY; };
-out.onpointerup = out.onpointercancel = () => drag = null;
+out.onpointermove = e => { if (!drag || e.pointerId !== drag.id) return; const k = 1.5 / out.clientWidth, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; drag.on = true; if (flying()) { const m = out.clientWidth * .28; stick = { x: clamp(dx / m, -1, 1), y: clamp(-dy / m, -1, 1) }; return; } turn(-dx * k, dy * k); drag.x = e.clientX; drag.y = e.clientY; };
+out.onpointerup = out.onpointercancel = () => { drag = null; stick = { x: 0, y: 0 }; };
+{ const b = $('boost'); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); boost = true; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => boost = false; b.oncontextmenu = e => e.preventDefault(); addEventListener('keydown', e => { if (e.key === ' ' && flying() && !$('play').hidden) { boost = true; e.preventDefault(); } }); addEventListener('keyup', e => { if (e.key === ' ') boost = false; }); }
 for (const [id, d] of [['left', -1], ['right', 1]]) { const b = $(id); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); held = d; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => held = 0; b.onclick = e => { if (!e.detail) turn(d * .35, 0); }; b.oncontextmenu = e => e.preventDefault(); }
 addEventListener('keydown', e => { if ($('play').hidden || e.target.id === 'seek') return; const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (k) { [held, heldP] = k; e.preventDefault(); } });
 addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) held = heldP = 0; }); addEventListener('blur', () => held = heldP = 0);
@@ -387,8 +431,8 @@ function tick(n) {
   if (manual) { pose(time); draw(); return; } if (!playing) { if (dirty || realOn) { dirty = false; pose(time); draw(); } return; }
   if (n - prevN < 400) slow = lerp(slow, n - prevN, .08); prevN = n; // 긴 공백은 다른 앱에 다녀온 것이라 세지 않는다
   if (realOn) tune(n);
-  const a = time; time = Math.min(TOTAL, time + dt); if (a < PAN && time >= PAN) ui(); pose(time); sounds(a, time); draw(); $('seek').value = time;
-  if (time >= TOTAL) { playing = false; if (ac) wind.g.gain.value = 0; if (rec) { const r = rec; setTimeout(() => r.state !== 'inactive' && r.stop(), 200); } ui(); }
+  const a = time; time = Math.min(TOTAL, time + dt); if (a < PAN && time >= PAN) { fl = null; ui(); } if (flying()) stepFly(dt); pose(time); sounds(a, time); draw(); $('seek').value = time;
+  if (mode === 'fly' && time >= PAN + FLY && !$('boost').hidden) ui(); if (time >= TOTAL) { playing = false; if (ac) wind.g.gain.value = 0; if (rec) { const r = rec; setTimeout(() => r.state !== 'inactive' && r.stop(), 200); } ui(); }
 }
 // 크게 보기: 화면 비율에 맞춰 그림을 위아래로 늘려 꽉 채운다
 let big = false;
@@ -402,7 +446,7 @@ $('big').onclick = () => { const v = !big; setBig(v); const el = $('play'); if (
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && big) setBig(false); else fit(); });
 addEventListener('resize', () => { if (big) fit(); }); addEventListener('keydown', e => { if (e.key === 'Escape' && big) setBig(false); });
 $('pp2').onclick = () => $('pp').onclick();
-const ui = () => { $('big').hidden = !!rec; $('pp2').hidden = time < PAN; $('pp2').classList.toggle('on', !playing); $('pp2').setAttribute('aria-label', playing ? '일시정지' : '재생'); busy = $('pick').hidden; $('depart').hidden = time >= PAN || !!rec; $('depart').textContent = manual ? '이 방향으로 출발' : '바로 출발'; $('hint').hidden = time >= PAN || !!rec; $('pp').textContent = playing ? '일시정지' : time >= TOTAL ? '다시 보기' : '재생'; $('rec').textContent = rec ? '녹화 그만두기' : '영상 파일로 저장'; $('rec').classList.toggle('on', !!rec); $('seek').disabled = !!rec; $('pp').disabled = !!rec || manual; };
+const ui = () => { const f = mode === 'fly'; $('boost').hidden = !f || time < PAN || time >= PAN + FLY; $('seek').hidden = f; $('big').hidden = !!rec; $('pp2').hidden = time < PAN; $('pp2').classList.toggle('on', !playing); $('pp2').setAttribute('aria-label', playing ? '일시정지' : '재생'); busy = $('pick').hidden; $('depart').hidden = time >= PAN || !!rec; $('depart').textContent = manual ? '이 방향으로 출발' : '바로 출발'; $('hint').hidden = time >= PAN || !!rec; $('pp').textContent = playing ? '일시정지' : time >= TOTAL ? '다시 보기' : '재생'; $('rec').textContent = rec ? '녹화 그만두기' : '영상 파일로 저장'; $('rec').classList.toggle('on', !!rec); $('seek').disabled = !!rec; $('pp').disabled = !!rec || manual; };
 function stopRec() { if (rec) { rec.cancel = true; rec.state !== 'inactive' && rec.stop(); rec = null; } }
 $('pp').onclick = () => { audio(); if (time >= TOTAL) { time = 0; manual = false; } playing = !playing; if (!playing) wind.g.gain.value = 0; ui(); };
 $('seek').oninput = e => { manual = false; time = +e.target.value; pose(time); draw(); ui(); };
@@ -412,7 +456,7 @@ $('rec').onclick = () => {
   if (big) { setBig(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }
   audio(); const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)); if (!type || !out.captureStream) { $('msg').textContent = '이 브라우저는 영상 저장을 지원하지 않아요. PC 크롬에서 열어 주세요.'; return; }
   const st = out.captureStream(30); recDst.stream.getAudioTracks().forEach(x => st.addTrack(x)); const r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 16e6 }), parts = []; rec = r; r.ondataavailable = e => e.data.size && parts.push(e.data);
-  r.onstop = () => { if (r.cancel) return; rec = null; const ext = type.includes('mp4') ? 'mp4' : 'webm'; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(parts, { type: type.split(';')[0] })); const a = $('dl'); a.href = url; a.download = `${mode === 'jump' ? '방방' : '시소'}_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.${ext}`; a.hidden = false; a.click(); $('msg').textContent = '저장했어요. 내려받기가 안 됐으면 아래 버튼을 누르세요.'; ui(); };
+  r.onstop = () => { if (r.cancel) return; rec = null; const ext = type.includes('mp4') ? 'mp4' : 'webm'; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(parts, { type: type.split(';')[0] })); const a = $('dl'); a.href = url; a.download = `${{ jump: '방방', fly: '비행', seesaw: '시소' }[mode]}_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.${ext}`; a.hidden = false; a.click(); $('msg').textContent = '저장했어요. 내려받기가 안 됐으면 아래 버튼을 누르세요.'; ui(); };
   $('dl').hidden = true; time = 0; manual = false; lookPitch = 0; pose(0); draw(); r.start(500); playing = true; $('msg').textContent = `녹화 중이에요. ${Math.round(TOTAL)}초 동안 이 탭을 그대로 두세요.`; ui();
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; $('msg').textContent = '다른 탭으로 가서 녹화가 중단됐어요. 다시 눌러 주세요.'; ui(); } });
@@ -420,7 +464,7 @@ $('back').onclick = () => { if (big) setBig(false); stopRec(); playing = false; 
 
 /* ---------- 불러오는 화면 ---------- */
 let cancelled = false, loadPct = 0;
-const TIPS = ['건물을 콕 찍으면 그 건물 앞에서 출발해요', '마지막엔 동네 뒷산이 떨어져요', '노을로 바꾸면 분위기가 달라져요', '한 번 불러온 동네는 다음에 더 빨리 열려요'];
+const TIPS = ['비행 모드에서는 화면을 끌어 방향을 바꿔요', '건물을 콕 찍으면 그 건물 앞에서 출발해요', '마지막엔 동네 뒷산이 떨어져요', '노을로 바꾸면 분위기가 달라져요', '한 번 불러온 동네는 다음에 더 빨리 열려요'];
 let tipTimer = 0;
 let goal = 0, cap = 0, barTimer = 0, creep = 0;
 // 진행률은 늘 1%씩 오른다. 단계가 끝나면 빠르게 따라가고, 기다리는 동안에는 다음 단계 앞까지 천천히 오른다
@@ -439,7 +483,7 @@ const map = L.map('map', { zoomControl: true, attributionControl: true }).setVie
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '위성사진 © Esri, Maxar, Earthstar Geographics' }).addTo(map);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(map);
 const pin = L.circleMarker([37.5759, 126.9769], { radius: 10, color: '#fff', weight: 3, fillColor: '#ef6a3a', fillOpacity: 1 }).addTo(map); 
-const mkTitle = () => mode === 'jump' ? '만약 우리 동네에서 방방이 3배씩 높아진다면?' : '만약 우리 동네에서 3배씩 무거운 게 시소에 앉는다면?';
+const mkTitle = () => mode === 'fly' ? '만약 우리 동네 위를 날 수 있다면?' : mode === 'jump' ? '만약 우리 동네에서 방방이 3배씩 높아진다면?' : '만약 우리 동네에서 3배씩 무거운 게 시소에 앉는다면?';
 let sel = null;
 let touched = false;
 function locate(byHand) {
@@ -480,5 +524,5 @@ $('go').onclick = async () => {
   $('dl').hidden = true; $('msg').textContent = fell ? '실사 3D 지도가 응답하지 않아 위성사진으로 보여드려요.' : cur.few === 'x' ? '건물 정보 서버가 응답하지 않아 건물 없이 보여드려요. 잠시 뒤 다시 해 보세요.' : cur.few ? '이 자리는 공개 지도에 등록된 건물이 거의 없어요. ' : ''; $('seek').max = TOTAL; time = 0; manual = false; lookPitch = 0; playing = true; show('play'); ui(); scrollTo(0, 0);
 };
 pick(37.5735, 126.9769); show('pick'); map.invalidateSize(); pose(0); requestAnimationFrame(tick); locate(false);
-window.__test = t => { playing = false; manual = false; time = t; pose(t); draw(); return { ...hud }; }; window.__seek = t => { time = t; }; window.__steps = () => STEPS.map(s => [s.t0, s[3], DROP]); window.__total = () => TOTAL;
+window.__test = t => { playing = false; manual = false; time = t; pose(t); draw(); return { ...hud }; }; window.__fly = (sec, sx, sy, bo) => { playing = false; manual = false; if (time < PAN) { time = PAN; fl = null; } stick = { x: sx || 0, y: sy || 0 }; boost = !!bo; for (let i = 0; i < sec * 30; i++) { time += 1 / 30; stepFly(1 / 30); } pose(time); draw(); return fl; }; window.__seek = t => { time = t; }; window.__steps = () => STEPS.map(s => [s.t0, s[3], DROP]); window.__total = () => TOTAL;
 }

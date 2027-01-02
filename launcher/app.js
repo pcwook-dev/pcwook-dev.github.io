@@ -6,6 +6,7 @@ const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t
 
 // 이름, 무게(kg), 최고 높이(m), 비행 시간(초), 올라갈 때 대사, 내려올 때 대사
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
+const Q = phone ? 1.25 : 1.5; // 그림 해상도: 휴대폰 900x1600, PC 1080x1920
 const SEESAW = [
   ['쌀 한 가마', 80, 2, 1.7, '오, 가볍게 뜨네', ''],
   ['호랑이', 240, 9, 2.4, '얘가 왜 여기 있어?', ''],
@@ -23,7 +24,7 @@ const JUMP = [
   ['', 0, 4374, 5.8, '구름 뚫는다!', '제발 살살 내려줘'], ['', 0, 13122, 6.6, '비행기 다니는 데잖아!', '귀가 먹먹해'], ['', 0, 39366, 8, '아직도 올라간다고?', '우주 갈 뻔했다']
 ];
 // 처음 PAN초 동안 동네를 한 바퀴 둘러본다. 손대면 멈추고 직접 둘러볼 수 있다
-const PAN = 9; let baseYaw = 0, panAng = 0, lookPitch = 0, manual = false;
+const PAN = 9, LOOKH = 16; let baseYaw = 0, panAng = 0, lookPitch = 0, manual = false;
 let STEPS, DROP, LAND, TOTAL, mode = 'seesaw';
 function setMode(m) { mode = m; STEPS = m === 'jump' ? JUMP : SEESAW; [DROP, LAND] = m === 'jump' ? [.45, .3] : [1.25, .75]; let t = PAN + 1.2; for (const s of STEPS) { s.t0 = t; t += DROP + s[3] + LAND; } TOTAL = t + 2; }
 setMode('seesaw');
@@ -34,7 +35,7 @@ const fitYard = (bs, spot, yaw) => {
 };
 /* ---------- 장면 ---------- */
 const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.setClearColor(0x000000, 0);
-gl.setSize(W, H, false); gl.outputColorSpace = THREE.SRGBColorSpace;
+gl.setSize(W * Q, H * Q, false); gl.outputColorSpace = THREE.SRGBColorSpace;
 gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(78, W / H, .05, 3e7);
 cam.rotation.order = 'YXZ';
@@ -185,12 +186,12 @@ async function openReal(key, lat, lon, say) {
   if (real && real.key !== key) closeReal();
   if (!real) {
     window.vworldKey = key; window.vworldStart = [lon, lat]; const f = document.createElement('iframe'); f.src = 'vworld.html?v=2'; f.title = '실사 지도'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-    f.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;border:0;opacity:.01;pointer-events:none;z-index:-1`; document.body.append(f); real = { f, key };
+    f.style.cssText = `position:fixed;left:0;top:0;width:${W * Q}px;height:${H * Q}px;border:0;opacity:.01;pointer-events:none;z-index:-1`; document.body.append(f); real = { f, key };
     let v; for (let i = 0; i < 100 && !(v = f.contentWindow?.ws3d?.viewer)?.scene; i++) { if (cancelled) break; if (f.contentWindow?.vwError) break; say('실사 3D 지도를 열고 있어요', 4 + Math.min(i, 40) * .3); await sleep(250); } if (cancelled) { closeReal(); throw Error('cancel'); }
     if (!v?.scene) { const e = f.contentWindow?.vwError; closeReal(); throw Error(e ? 'key' : 'time'); }
     const C = f.contentWindow.Cesium || f.contentWindow.ws3d.common, m = f.contentWindow.map3d; await sleep(1500);
-    for (const n of ['poi_base', 'poi_bound', 'hybrid_bound']) try { m.getLayerElement(n).hide(); } catch { } try { m.getLayerElement('facility_build').show(); } catch { }
-    Object.assign(real, { v, C, S: v.scene }); v.useDefaultRenderLoop = false; v.scene.requestRenderMode = false; try { v.useBrowserRecommendedResolution = true; v.resolutionScale = phone ? .8 : 1; v.scene.screenSpaceCameraController.enableInputs = false; v.scene.globe.tileCacheSize = 1500; v.scene.fog.enabled = true; } catch { }
+    for (const n of ['poi_base', 'poi_bound', 'hybrid_bound']) try { m.getLayerElement(n).hide(); } catch { } try { const b = m.getLayerElement('facility_build'); b.show(); if (b._tileset) { b._tileset.maximumScreenSpaceError = phone ? 12 : 7; b._tileset.skipLevelOfDetail = false; } } catch { }
+    Object.assign(real, { v, C, S: v.scene }); v.useDefaultRenderLoop = false; v.scene.requestRenderMode = false; try { v.useBrowserRecommendedResolution = true; v.resolutionScale = 1; v.scene.globe.maximumScreenSpaceError = phone ? 1.5 : 1; v.scene.msaaSamples = phone ? 1 : 4; v.scene.screenSpaceCameraController.enableInputs = false; v.scene.globe.tileCacheSize = 1500; v.scene.fog.enabled = true; } catch { }
   }
   const { C, S } = real; Object.assign(real, { lat, lon, g: 0, yaw: 0 }); try { real.v.resize(); } catch { } S.camera.frustum.fov = cam.fov * D2R;
   // 위에서 내려다보며 높이를 재서, 건물에 막히지 않은 빈자리를 찾는다
@@ -207,7 +208,7 @@ function lookReal(h, pitch, heading, roll) { const { C, S, lat, lon, g } = real;
 function renderReal() { real.v.render ? real.v.render() : real.S.render(); }
 async function settle(ms) { const e = performance.now() + ms; let calm = 0; while (performance.now() < e && calm < 8) { if (cancelled) throw Error('cancel'); renderReal(); let ok = real.S.globe.tilesLoaded; const P = real.S.primitives; for (let i = 0; i < P.length; i++) if (P.get(i).show !== false && P.get(i).tilesLoaded === false) ok = false; calm = ok ? calm + 1 : 0; await sleep(90); } }
 // 처음부터 선명하게 보이도록 지나갈 높이를 미리 불러온다
-async function warmReal(say) { const v = [[2.2, .06], [2.2, .06, 1.57], [2.2, .06, 3.14], [2.2, .06, 4.71], [2.5, .5], [20, -.9], [60, -1.1], [200, -1.15], [500, -.9], [1500, -1], [4300, -.8], [21000, -.7], [98000, -.7], [650000, -.6]]; for (let i = 0; i < v.length; i++) { say(i < 8 ? '동네 모습을 선명하게 만들고 있어요' : i < 12 ? '날아갈 하늘길을 준비하고 있어요' : '우주까지 가는 길을 열고 있어요', 42 + i / v.length * 56); lookReal(v[i][0], v[i][1], real.yaw + (v[i][2] || 0), 0); await settle(i < 9 ? 5000 : 3500); } }
+async function warmReal(say) { const v = [[LOOKH, .02], [LOOKH, .02, 1.57], [LOOKH, .02, 3.14], [LOOKH, .02, 4.71], [2.5, .5], [20, -.9], [60, -1.1], [200, -1.15], [500, -.9], [1500, -1], [4300, -.8], [21000, -.7], [98000, -.7], [650000, -.6]]; for (let i = 0; i < v.length; i++) { say(i < 8 ? '동네 모습을 선명하게 만들고 있어요' : i < 12 ? '날아갈 하늘길을 준비하고 있어요' : '우주까지 가는 길을 열고 있어요', 42 + i / v.length * 56); lookReal(v[i][0], v[i][1], real.yaw + (v[i][2] || 0), 0); await settle(i < 4 ? 6000 : i < 9 ? 3500 : 2000); } }
 
 /* ---------- 시소 ---------- */
 const PIV = -2.7, LEN = 2.7, TILT = .2, see = new THREE.Group(); see.position.set(0, .78, PIV); const rig = new THREE.Group(); scene.add(rig); rig.add(see);
@@ -288,13 +289,14 @@ function pose(t) {
   haze.value = 16000 + h * 9; hazeCol.value.setRGB(lerp(dusk ? .97 : .78, .42, sp), lerp(dusk ? .70 : .88, .64, sp), lerp(dusk ? .56 : .96, .95, sp));
   bld.visible = h < 6000; yard.visible = h < 1500;
   clouds.visible = h > 15 && h < 120000; for (const c of clouds.children) c.material.opacity = .85 * ss(250, 1100, c.position.distanceTo(cam.position)) * (1 - ss(40000, 110000, h));
-  const look = t < PAN, q = clamp(t / PAN, 0, 1); panAng = look && !manual ? Math.PI * 2 * (q * q * (3 - 2 * q) * .6 + q * .4) : 0; body.visible = !look; if (look) { rig.visible = tramp.visible = yard.visible = false; cam.position.set(0, 2.2, 0); cam.rotation.set(.06, 0, 0); }
+  const look = t < PAN, q = clamp(t / PAN, 0, 1); panAng = look && !manual ? Math.PI * 2 * (q * q * (3 - 2 * q) * .6 + q * .4) : 0; body.visible = !look; if (look) { rig.visible = tramp.visible = yard.visible = false; cam.position.set(0, LOOKH, 0); cam.rotation.set(.02, 0, 0); }
   cam.rotation.x = clamp(cam.rotation.x + lookPitch, -1.5, 1.5); world.rotation.y = baseYaw + panAng;
   hud = { k, h, cap, white, lt, t, u };
 }
 
 /* ---------- 화면 글자 ---------- */
 const out = $('out'), cx = out.getContext('2d'), FONT = '"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+out.width = W * Q; out.height = H * Q; cx.scale(Q, Q); cx.imageSmoothingQuality = 'high';
 const cur = { name: '', title: '', real: true };
 const txt = (s, x, y, size, fill, max = W - 70) => { cx.font = `900 ${size}px ${FONT}`; const w = cx.measureText(s).width; if (w > max) cx.font = `900 ${size * max / w}px ${FONT}`; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = size * .2; cx.strokeStyle = 'rgba(15,20,30,.9)'; cx.strokeText(s, x, y); cx.fillStyle = fill; cx.fillText(s, x, y); };
 const fmt = h => h < 10 ? h.toFixed(1) : Math.round(h).toLocaleString('ko-KR');
@@ -334,9 +336,9 @@ function sounds(a, b) {
 /* ---------- 재생과 녹화 ---------- */
 let time = 0, playing = false, last = 0, rec = null, url = '';
 const show = v => { $('pick').hidden = v !== 'pick'; $('play').hidden = v !== 'play'; };
-let place = null, held = 0, heldP = 0, drag = null, dirty = false;
+let slow = 30, prevN = 0, place = null, held = 0, heldP = 0, drag = null, dirty = false;
 // 보는 방향 바꾸기: 둘러보는 중에 손대면 자동 회전을 멈추고 그 자리에서 직접 본다
-function turn(yaw, pitch) { if (time < PAN && !manual && !rec) { baseYaw += panAng; manual = true; ui(); } baseYaw += yaw; lookPitch = clamp(lookPitch + pitch, -1.2, 1.1); dirty = true; }
+function turn(yaw, pitch) { if (time < PAN && !manual && !rec) { baseYaw += panAng; manual = true; ui(); } baseYaw += yaw; lookPitch = clamp(lookPitch + pitch, -1.4, 1.9); dirty = true; }
 $('depart').onclick = () => { audio(); if (!manual) baseYaw += panAng; manual = false; lookPitch = 0; time = PAN; playing = true; if (place) { fitYard(place[0], place[1], baseYaw); if (realOn) for (const T of trees) T.visible = false; } ui(); };
 out.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; out.setPointerCapture(e.pointerId); };
 out.onpointermove = e => { if (!drag || e.pointerId !== drag.id) return; const k = 1.5 / out.clientWidth, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; drag.on = true; turn(-dx * k, dy * k); drag.x = e.clientX; drag.y = e.clientY; };
@@ -346,8 +348,9 @@ addEventListener('keydown', e => { if ($('play').hidden || e.target.id === 'seek
 addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) held = heldP = 0; }); addEventListener('blur', () => held = heldP = 0);
 function tick(n) {
   requestAnimationFrame(tick); const dt = Math.min(.05, (n - last) / 1000); last = n; if ($('play').hidden) return;
-  if (held || heldP) turn(held * dt * 1.3, heldP * dt); else if (!drag && time >= PAN && playing && Math.abs(lookPitch) > .001) lookPitch *= Math.exp(-dt * 1.3);
-  if (manual) { pose(time); draw(); return; } if (!playing) { if (dirty) { dirty = false; pose(time); draw(); } return; }
+  if (held || heldP) turn(held * dt * 1.3, heldP * dt); else if (!drag && time >= PAN && playing && Math.abs(lookPitch) > .001) lookPitch *= Math.exp(-dt * .45);
+  if (manual) { pose(time); draw(); return; } if (!playing) { if (dirty || realOn) { dirty = false; pose(time); draw(); } return; }
+  slow = lerp(slow, n - prevN, .05); prevN = n; if (realOn && slow > 75 && time > 2 && real.v.resolutionScale > .7) { real.v.resolutionScale -= .15; slow = 40; }
   const a = time; time = Math.min(TOTAL, time + dt); if (a < PAN && time >= PAN) ui(); pose(time); sounds(a, time); draw(); $('seek').value = time;
   if (time >= TOTAL) { playing = false; if (ac) wind.g.gain.value = 0; if (rec) { const r = rec; setTimeout(() => r.state !== 'inactive' && r.stop(), 200); } ui(); }
 }
@@ -359,7 +362,7 @@ $('snd').onclick = () => { snd = !snd; if (mix) mix.gain.value = snd ? 1 : 0; $(
 $('rec').onclick = () => {
   if (rec) { stopRec(); playing = false; $('msg').textContent = '녹화를 그만뒀어요.'; return ui(); }
   audio(); const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)); if (!type || !out.captureStream) { $('msg').textContent = '이 브라우저는 영상 저장을 지원하지 않아요. PC 크롬에서 열어 주세요.'; return; }
-  const st = out.captureStream(30); recDst.stream.getAudioTracks().forEach(x => st.addTrack(x)); const r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 9e6 }), parts = []; rec = r; r.ondataavailable = e => e.data.size && parts.push(e.data);
+  const st = out.captureStream(30); recDst.stream.getAudioTracks().forEach(x => st.addTrack(x)); const r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 16e6 }), parts = []; rec = r; r.ondataavailable = e => e.data.size && parts.push(e.data);
   r.onstop = () => { if (r.cancel) return; rec = null; const ext = type.includes('mp4') ? 'mp4' : 'webm'; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(parts, { type: type.split(';')[0] })); const a = $('dl'); a.href = url; a.download = `${mode === 'jump' ? '방방' : '시소'}_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.${ext}`; a.hidden = false; a.click(); $('msg').textContent = '저장했어요. 내려받기가 안 됐으면 아래 버튼을 누르세요.'; ui(); };
   $('dl').hidden = true; time = 0; manual = false; lookPitch = 0; pose(0); draw(); r.start(500); playing = true; $('msg').textContent = `녹화 중이에요. ${Math.round(TOTAL)}초 동안 이 탭을 그대로 두세요.`; ui();
 };

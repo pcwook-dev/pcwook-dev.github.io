@@ -89,7 +89,7 @@ if(uStar>0.){vec2 g=vU*vec2(80.,60.),i=floor(g);float r=h21(i);vec2 f=fract(g)-.
     q = { i: nextCell++, full: full / N / N }; const X = q.i % 16, Y = q.i >> 4; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.texSubImage2D(gl.TEXTURE_2D, 0, X * CELL, Y * CELL, gl.RGBA, gl.UNSIGNED_BYTE, pad); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.bindTexture(gl.TEXTURE_2D, hts); gl.texSubImage2D(gl.TEXTURE_2D, 0, X * HC, Y * HC, N, N, gl.RGBA, gl.UNSIGNED_BYTE, hq); cells.set(key, q); dirty = true; return q;
   }
   const emoji = e => cell(e, d => { d.font = `${CELL * .8}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillStyle = '#fff'; d.fillText(e, CELL / 2, CELL / 2 + CELL * .05); });
-  const picture = im => cell(im, d => { d.imageSmoothingEnabled = false; d.drawImage(im, 0, 0, im.width, im.height, 0, 0, CELL, CELL); });
+  const picture = im => cell(im, d => { d.imageSmoothingEnabled = true; d.imageSmoothingQuality = 'high'; d.drawImage(im, 0, 0, im.width, im.height, 0, 0, CELL, CELL); const q = d.getImageData(0, 0, CELL, CELL).data, n = CELL * CELL * 4 - 1, o = CELL * .05; if (q[3] > 250 && q[n] > 250 && q[CELL * 4 - 1] > 250) { [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(([x, y], i) => { d.globalAlpha = 1 / (i + 2); d.drawImage(im, 0, 0, im.width, im.height, x * o, y * o, CELL, CELL); }); d.globalAlpha = 1; } });
 
   /* ───── 색 ───── */
   const cols = new Map(), rgba = s => {
@@ -158,10 +158,21 @@ if(uStar>0.){vec2 g=vU*vec2(80.,60.),i=floor(g);float r=h21(i);vec2 f=fract(g)-.
       if (a.length > 4) a = a.slice(4); let [x, y, w = im.width, h = im.height] = a; if (x > 330 || x + w < -10 || y > 260 || y + h < 0) return; flush(); const q = picture(im); if (!E) stage('craft'); if (q.full < .93) return c.sp(0, x + w / 2, y + h / 2, w, false, im);
       const big = w >= 18, z0 = big ? 0 : under(x, y, w, h), t = im.back ? 1 : big ? 15 : 3, z = z0 + t, f = far(z); put(px(x + w / 2, z), py(y + h / 2, z), z - t / 2, w / 2 * f, h / 2 * f, t / 2, .5, .4, alpha < 1 ? [1, 1, 1, .4] : '#fff', { t: q.i, m: 1 }); raise(x, y, w, h, z);
     },
+    pie(X, Y, r, n, turn, C) {  // 돌림판: 매끈한 부채꼴과 둥근 테두리
+      flush(); put(X, Y, 4, r + 3, r + 3, 4, r + 3, 1.5, '#f4f1e8', { m: 4 }); const z = 8.3, at = (a, q) => [X + Math.sin(a) * q, Y - Math.cos(a) * q, z], m = Math.ceil(72 / n); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = (i - .5 + turn + j / m) / n * 6.28319, b = (i - .5 + turn + (j + 1) / m) / n * 6.28319; quad4(at(a, 0), at(b, 0), at(a, r), at(b, r), C[i % C.length]); }
+      for (let i = 0; i < n; i++) { const a = (i - .5 + turn) / n * 6.28319, p = at(a, r); rod(X, Y, z, p[0], p[1], z, .9, '#f4f1e8', { m: 4 }); } ballAt(X, Y, z, 5, '#f4f1e8', { m: 4 }); raise(X - r, Y - r, r * 2, r * 2, z); last = null;
+    },
+    land(f, to, col, rim, x0 = -6, x1 = 326) {  // 울퉁불퉁한 땅과 동굴 벽: 매끈한 면과 둥근 가장자리
+      flush(); if (!E) stage('plain', [.1, .12, .2, 1]); const z = Math.max(26, to > 200 ? base(to) + 2 : 0), k = C(col), S = 6, N = 6, sh = j => { const q = to < f(160) ? .45 + .55 * j / N : 1 - .55 * j / N; return [k[0] * q, k[1] * q, k[2] * q, 1]; }, P = (x, y, d = z) => [px(x, d), py(y, d), d]; for (let x = x0; x < x1; x += S) { const X = Math.min(x1, x + S), a = f(x), b = f(X); for (let j = 0; j < N; j++) { const u = j / N, v = (j + 1) / N; quad4(P(x, a + (to - a) * u), P(X, b + (to - b) * u), P(x, a + (to - a) * v), P(X, b + (to - b) * v), sh(to < a ? N - j : j)); } rod(...P(x, a, z - 2), ...P(X, b, z - 2), 3.2, rim, { m: 4 }); rod(...P(x, a, z - 14), ...P(X, b, z - 14), 3.4, rim, { m: 4 }); raise(x, Math.min(a, to), S, Math.abs(to - a), z); } last = null;
+    },
+    road(f, d, a, b) {  // 구불구불한 찻길: 토막마다 비스듬히 이어 붙임
+      flush(); if (!E) stage('plain', rgba(a)); const S = 8, off = ((d % S) + S) % S, w = (l, r, y0, y1, z, col) => { const u = f(y0), v = f(y1); quad4([l < -200 ? 0 : u + l, y0, z], [r > 200 ? 320 : u + r, y0, z], [l < -200 ? 0 : v + l, y1, z], [r > 200 ? 320 : v + r, y1, z], col); };
+      for (let y = 12 + off - S; y < 244; y += S) { const q = Math.floor((d - y - 1) / 24) & 1; w(-999, 999, y, y + S, .2, q ? a : b); w(-74, 74, y, y + S, .5, q ? '#f4f4f4' : '#e0402f'); w(-69, 69, y, y + S, .8, '#4a5060'); if (q) { w(-24, -22, y, y + S, 1.1, '#c9ccd4'); w(22, 24, y, y + S, 1.1, '#c9ccd4'); } } raise(0, 16, 320, 228, 1.3); last = null;
+    },
     tile(x, y, s, col, t = Math.min(8, s * .24)) { flush(); const z0 = under(x, y, s, s), z = z0 + t, f = far(z), w = s - 1.4; put(px(x + s / 2, z), py(y + s / 2, z), z - t / 2, w / 2 * f, w / 2 * f, t / 2, s * .15, Math.min(2.2, t * .4), col, { m: 4 }); raise(x, y, s, s, z); last = null; },
     text(s, x, y, size, col, align = 'left', edge) { flush(); overlay.push(q => c.say(q, s, x, y, size, col, align, edge)); },
     say(q, s, x, y, size, col, align, edge) {
-      q.font = `${size > 12 ? 900 : 800} ${size * (size > 12 ? .96 : .98)}px Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif`; q.textAlign = align; q.textBaseline = 'alphabetic'; const b = y + size * .87; q.lineJoin = 'round';
+      q.font = `${size > 30 ? 'italic ' : ''}${size > 12 ? 900 : 800} ${size * (size > 12 ? .96 : .98)}px Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif`; q.textAlign = align; q.textBaseline = 'alphabetic'; const b = y + size * .87; q.lineJoin = 'round';
       if (edge) { q.strokeStyle = edge; q.lineWidth = size > 12 ? size * .17 : 3; q.strokeText(s, x, b); } q.fillStyle = col; q.fillText(s, x, b);
     },
     bar(x, y, w, h, u, col) { flush(); overlay.push(q => { const r = (X, Y, A, B, k) => { q.fillStyle = k; q.beginPath(); q.roundRect(X, Y, Math.max(0, A), B, Math.min(B, A) / 2); q.fill(); }; r(x - 2, y - 2, w + 4, h + 4, '#0d1626e0'); r(x, y, w, h, '#3b4763'); if (u > .01) r(x, y, w * clamp(u, 0, 1), h, col); }); },

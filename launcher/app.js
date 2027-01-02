@@ -1,6 +1,6 @@
 {
 const $ = id => document.getElementById(id);
-const W = 720, H = 1280, R = 6371000, D2R = Math.PI / 180;
+let H = 1280; const W = 720, R = 6371000, D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
@@ -41,7 +41,7 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(78, W / H, .0
 cam.rotation.order = 'YXZ';
 const hemi = new THREE.HemisphereLight(0xdcecff, 0x9a8f7a, 1.7); scene.add(hemi); let dusk = false;
 const sun = new THREE.DirectionalLight(0xfff1d8, 2.6); sun.position.set(14, 26, 10); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); scene.add(sun);
+sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); scene.add(sun);
 
 const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 48), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: { lo: { value: new THREE.Color() }, hi: { value: new THREE.Color() }, dip: { value: 0 }, sp: { value: 0 } },
@@ -201,6 +201,7 @@ function openEngine(key, lat, lon) {
   })().catch(e => { closeReal(); throw e; });
 }
 // 처음엔 거칠게 빨리, 화면이 뜬 뒤에 선명하게
+const fineB = phone ? 12 : 7, fineG = phone ? 1.5 : 1;
 function detail(fine) { if (real.T) real.T.maximumScreenSpaceError = fine ? phone ? 12 : 7 : 20; real.S.globe.maximumScreenSpaceError = fine ? phone ? 1.5 : 1 : 2.5; }
 async function warm() {
   const id = ++warmId, key = window.VWORLD_KEY; if (!key || busy) return; await sleep(500); if (id !== warmId || busy) return;
@@ -208,11 +209,12 @@ async function warm() {
   for (let i = 0; i < 60 && id === warmId && !busy && !$('pick').hidden; i++) { if (!i) { Object.assign(real, { lat: sel.lat, lon: sel.lon, g: real.S.globe.getHeight(real.C.Cartographic.fromDegrees(sel.lon, sel.lat)) || 0 }); lookReal(200, -Math.PI / 2, 0, 0); } renderReal(); await sleep(120); }
 }
 async function openReal(key, lat, lon, say) {
-  say('실사 3D 지도를 열고 있어요', 8); let done = false; const e = openEngine(key, lat, lon).finally(() => done = true); e.catch(() => { });
-  for (let p = 8; !done; p = Math.min(38, p + .5)) { if (cancelled) throw Error('cancel'); say('실사 3D 지도를 열고 있어요', p); await sleep(100); } await e; detail(false);
+  say('실사 3D 지도를 열고 있어요', 3, 40); let done = false; const e = openEngine(key, lat, lon).finally(() => done = true); e.catch(() => { });
+  while (!done) { if (cancelled) throw Error('cancel'); await sleep(60); } await e; detail(false);
   const { C, S } = real; Object.assign(real, { lat, lon, g: 0, yaw: 0 }); try { real.v.resize(); } catch { } S.camera.frustum.fov = cam.fov * D2R;
+  real.v.resolutionScale = .5;
   // 위에서 내려다보며 높이를 재서, 건물에 막히지 않은 빈자리를 찾는다
-  say('우리 동네 건물을 불러오고 있어요', 45); real.g = await terrain(lat, lon); if (cancelled) throw Error('cancel'); lookReal(200, -Math.PI / 2, 0, 0); await settle(5000);
+  say('우리 동네 건물을 불러오고 있어요', 35, 70); real.g = await terrain(lat, lon); if (cancelled) throw Error('cancel'); lookReal(200, -Math.PI / 2, 0, 0); await settle(5000);
   const ky = D2R * R, kx = ky * Math.cos(lat * D2R), mpp = 2 * 200 * Math.tan(cam.fov * D2R / 2) / H, cell = 5, bs = [], k2 = S.canvas.clientWidth / W; renderReal();
   for (let j = -18; j <= 18; j++) for (let i = -14; i <= 14; i++) {
     const p = S.pickPosition(new C.Cartesian2((W / 2 + i * cell / mpp) * k2, (H / 2 + j * cell / mpp) * k2)); if (!p) continue; const q = C.Cartographic.fromCartesian(p), x = (q.longitude / D2R - lon) * kx, z = -(q.latitude / D2R - lat) * ky, t = S.globe.getHeight(q) ?? real.g, h = q.height - t;
@@ -231,10 +233,10 @@ function isBlack() { renderReal(); probeX.drawImage(real.S.canvas, 0, 0, 12, 20)
 function closeReal() { if (real) real.f.remove(); real = null; engine = null; realOn = false; }
 function lookReal(h, pitch, heading, roll) { const { C, S, lat, lon } = real; if (realOn) { const t = S.globe.getHeight(C.Cartographic.fromDegrees(lon, lat)); if (t > real.g + .5) real.g = t; } const g = real.g; S.camera.setView({ destination: C.Cartesian3.fromDegrees(lon, lat, g + h), orientation: { heading, pitch: clamp(pitch, -Math.PI / 2, Math.PI / 2), roll } }); }
 function renderReal() { real.v.render ? real.v.render() : real.S.render(); }
-async function settle(ms) { const e = performance.now() + ms; let calm = 0; while (performance.now() < e && calm < 3) { if (cancelled) throw Error('cancel'); renderReal(); let ok = real.S.globe.tilesLoaded; const P = real.S.primitives; for (let i = 0; i < P.length; i++) if (P.get(i).show !== false && P.get(i).tilesLoaded === false) ok = false; calm = ok ? calm + 1 : 0; await sleep(60); } }
+async function settle(ms) { const e = performance.now() + ms; let calm = 0; while (performance.now() < e && calm < 3) { if (cancelled) throw Error('cancel'); renderReal(); let ok = real.S.globe.tilesLoaded; const P = real.S.primitives; for (let i = 0; i < P.length; i++) if (P.get(i).show !== false && P.get(i).tilesLoaded === false) ok = false; calm = ok ? calm + 1 : 0; await sleep(phone ? 110 : 70); } }
 // 눈앞 풍경만 준비되면 시작하고, 나머지는 둘러보는 동안 받는다
-async function warmReal(say) { say('동네 풍경을 펼치고 있어요', 75); lookReal(lookH, lookTilt, real.yaw, 0); await settle(4500);
-  for (let i = 0; i < 4 && isBlack(); i++) { lookH += 35; lookTilt = -.35; lookReal(lookH, lookTilt, real.yaw, 0); await settle(2500); } if (isBlack()) throw Error('black'); say('출발 준비 끝', 100); detail(true); }
+async function warmReal(say) { say('동네 풍경을 펼치고 있어요', 65, 97); lookReal(lookH, lookTilt, real.yaw, 0); await settle(4500);
+  for (let i = 0; i < 4 && isBlack(); i++) { lookH += 35; lookTilt = -.35; lookReal(lookH, lookTilt, real.yaw, 0); await settle(2500); } if (isBlack()) throw Error('black'); say('출발 준비 끝', 98); await fillBar(); real.v.resolutionScale = 1; }
 
 /* ---------- 시소 ---------- */
 const PIV = -2.7, LEN = 2.7, TILT = .2, see = new THREE.Group(); see.position.set(0, .78, PIV); const rig = new THREE.Group(); scene.add(rig); rig.add(see);
@@ -315,7 +317,7 @@ function pose(t) {
   haze.value = 16000 + h * 9; hazeCol.value.setRGB(lerp(dusk ? .97 : .78, .42, sp), lerp(dusk ? .70 : .88, .64, sp), lerp(dusk ? .56 : .96, .95, sp));
   bld.visible = h < 6000; yard.visible = h < 1500;
   clouds.visible = h > 15 && h < 120000; for (const c of clouds.children) c.material.opacity = .85 * ss(250, 1100, c.position.distanceTo(cam.position)) * (1 - ss(40000, 110000, h));
-  const look = t < PAN, q = clamp(t / PAN, 0, 1); panAng = look && !manual ? Math.PI * 2 * (q * q * (3 - 2 * q) * .6 + q * .4) : 0; body.visible = !look; if (look) { rig.visible = tramp.visible = yard.visible = false; cam.position.set(0, lookH, 0); cam.rotation.set(lookTilt, 0, 0); }
+  const look = t < PAN, q = clamp(t / PAN, 0, 1); panAng = look && !manual ? Math.PI * 2 * (q * q * (3 - 2 * q) * .6 + q * .4) : 0; body.visible = !look; if (look) { rig.visible = tramp.visible = yard.visible = false; cam.position.set(0, lookH, 0); cam.rotation.set(lookTilt, 0, 0); sky.position.copy(cam.position); stars.position.copy(cam.position); }
   cam.rotation.x = clamp(cam.rotation.x + lookPitch, -1.5, 1.5); world.rotation.y = baseYaw + panAng;
   hud = { k, h, cap, white, lt, t, u };
 }
@@ -331,7 +333,7 @@ function draw() {
   for (const o of [sky, sea, world]) o.visible = !realOn;
   if (realOn) { stars.visible = false; clouds.visible &&= hud.h > 700; lookReal(cam.position.y, cam.rotation.x, baseYaw + panAng - cam.rotation.y, -cam.rotation.z); renderReal(); cx.drawImage(real.S.canvas, 0, 0, W, H);
     if (dusk) { cx.globalCompositeOperation = 'multiply'; cx.fillStyle = '#ffc59a'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over'; } } else stars.visible = true;
-  gl.render(scene, cam); cx.drawImage(gl.domElement, 0, 0, W, H); const { k, h, cap, white, lt, t } = hud;
+  if (!realOn || hud.t >= PAN) { gl.shadowMap.autoUpdate = hud.h < 60; gl.render(scene, cam); cx.drawImage(gl.domElement, 0, 0, W, H); } const { k, h, cap, white, lt, t } = hud;
   if (white > .01) { cx.fillStyle = `rgba(255,255,255,${white})`; cx.fillRect(0, 0, W, H); }
   const v = lt > DROP && hud.u > 0 && hud.u < 1 ? Math.abs(Math.cos(Math.PI * hud.u)) * ss(25, 250, h) * (1 - ss(40000, 120000, h)) : 0;
   if (v > .3) { cx.strokeStyle = `rgba(255,255,255,${(v - .3) * .75})`; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i < 34; i++) { const a = i * 2.39996 + Math.floor(t * 24) * 1.7, r = 430 + (i * 97 + Math.floor(t * 24) * 53) % 260, l = 90 + i % 5 * 45; cx.moveTo(W / 2 + Math.cos(a) * r, H * .5 + Math.sin(a) * r * 1.35); cx.lineTo(W / 2 + Math.cos(a) * (r + l), H * .5 + Math.sin(a) * (r + l) * 1.35); } cx.stroke(); }
@@ -341,7 +343,7 @@ function draw() {
     cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath(); cx.roundRect(W / 2 - w / 2, 236, w, 54, 27); cx.fill(); cx.fillStyle = '#16202c'; cx.fillText(s, W / 2, 274);
     if (k && lt < (mode === 'jump' ? .9 : DROP)) { const z = 1 + Math.exp(-lt * 9) * .8; txt('×3', W - 130, 420, 104 * z, '#ffe14a'); }
   }
-  if (cap) txt(cap, W / 2, 880, 46, '#fff');
+  if (cap) txt(cap, W / 2, H * .6875, 46, '#fff');
   cx.textAlign = 'left'; cx.strokeStyle = 'rgba(15,20,30,.75)'; cx.fillStyle = '#fff';
   cx.font = `500 17px ${FONT}`; cx.lineWidth = 4; const cr = realOn ? '실사 3D 지도 © 국토교통부 브이월드' : cur.real ? '위성사진 © Esri, Maxar, Earthstar Geographics' + (cur.osm ? '  ·  건물 © OpenStreetMap' : '') : '위성사진을 불러오지 못한 화면'; cx.strokeText(cr, 28, H - 30); cx.fillText(cr, 28, H - 30);
 }
@@ -362,6 +364,13 @@ function sounds(a, b) {
 /* ---------- 재생과 녹화 ---------- */
 let time = 0, playing = false, last = 0, rec = null, url = '';
 const show = v => { $('pick').hidden = v !== 'pick'; $('play').hidden = v !== 'play'; };
+let tuned = 0;
+// 기기가 여유 있으면 건물을 조금씩 선명하게, 버거우면 해상도를 낮춰 끊기지 않게 한다
+function tune(n) {
+  if (n - tuned < 900) return; tuned = n; const T = real.T, G = real.S.globe;
+  if (slow > 45) { if (real.v.resolutionScale > .6) real.v.resolutionScale = Math.max(.6, real.v.resolutionScale - .13); else if (T && T.maximumScreenSpaceError < 24) { T.maximumScreenSpaceError += 2; G.maximumScreenSpaceError = Math.min(3, G.maximumScreenSpaceError + .25); } }
+  else if (slow < 30) { if (T && T.maximumScreenSpaceError > fineB) T.maximumScreenSpaceError -= 2; G.maximumScreenSpaceError = Math.max(fineG, G.maximumScreenSpaceError - .25); }
+}
 let slow = 30, prevN = 0, place = null, held = 0, heldP = 0, drag = null, dirty = false;
 // 보는 방향 바꾸기: 둘러보는 중에 손대면 자동 회전을 멈추고 그 자리에서 직접 본다
 function turn(yaw, pitch) { if (time < PAN && !manual && !rec) { baseYaw += panAng; manual = true; ui(); } baseYaw += yaw; lookPitch = clamp(lookPitch + pitch, -1.4, 1.9); dirty = true; }
@@ -376,34 +385,52 @@ function tick(n) {
   requestAnimationFrame(tick); const dt = Math.min(.05, (n - last) / 1000); last = n; if ($('play').hidden) return;
   if (held || heldP) turn(held * dt * 1.3, heldP * dt); else if (!drag && time >= PAN && playing && Math.abs(lookPitch) > .001) lookPitch *= Math.exp(-dt * .45);
   if (manual) { pose(time); draw(); return; } if (!playing) { if (dirty || realOn) { dirty = false; pose(time); draw(); } return; }
-  slow = lerp(slow, n - prevN, .05); prevN = n; if (realOn && slow > 75 && time > 2 && real.v.resolutionScale > .7) { real.v.resolutionScale -= .15; slow = 40; }
+  slow = lerp(slow, Math.min(n - prevN, 250), .08); prevN = n; if (realOn) tune(n);
   const a = time; time = Math.min(TOTAL, time + dt); if (a < PAN && time >= PAN) ui(); pose(time); sounds(a, time); draw(); $('seek').value = time;
   if (time >= TOTAL) { playing = false; if (ac) wind.g.gain.value = 0; if (rec) { const r = rec; setTimeout(() => r.state !== 'inactive' && r.stop(), 200); } ui(); }
 }
-const ui = () => { busy = $('pick').hidden; $('depart').hidden = time >= PAN || !!rec; $('depart').textContent = manual ? '이 방향으로 출발' : '바로 출발'; $('hint').hidden = time >= PAN || !!rec; $('pp').textContent = playing ? '일시정지' : time >= TOTAL ? '다시 보기' : '재생'; $('rec').textContent = rec ? '녹화 그만두기' : '영상 파일로 저장'; $('rec').classList.toggle('on', !!rec); $('seek').disabled = !!rec; $('pp').disabled = !!rec || manual; };
+// 크게 보기: 화면 비율에 맞춰 그림을 위아래로 늘려 꽉 채운다
+let big = false;
+function fit() {
+  const a = innerHeight / innerWidth, h = big && a > 1.5 ? Math.round(clamp(W * a, 1280, 1680) / 2) * 2 : 1280; if (h === H) return; H = h;
+  out.width = W * Q; out.height = H * Q; cx.setTransform(Q, 0, 0, Q, 0, 0); cx.imageSmoothingQuality = 'high'; gl.setSize(W * Q, H * Q, false); cam.fov = 2 * Math.atan(Math.tan(39 * D2R) * H / 1280) / D2R; cam.aspect = W / H; cam.updateProjectionMatrix();
+  if (real?.S) { real.f.style.height = H * Q + 'px'; real.S.camera.frustum.fov = cam.fov * D2R; try { real.v.resize(); } catch { } } $('play').style.setProperty('--ar', `${W}/${H}`); if (!$('play').hidden) { pose(time); draw(); }
+}
+function setBig(v) { if (v && rec) return; big = v; $('play').classList.toggle('big', v); $('big').setAttribute('aria-label', v ? '작게 보기' : '크게 보기'); $('big').setAttribute('aria-pressed', v); fit(); }
+$('big').onclick = () => { const v = !big; setBig(v); const el = $('play'); if (v) (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => { }); else if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && big) setBig(false); else fit(); });
+addEventListener('resize', () => { if (big) fit(); }); addEventListener('keydown', e => { if (e.key === 'Escape' && big) setBig(false); });
+$('pp2').onclick = () => $('pp').onclick();
+const ui = () => { $('big').hidden = !!rec; $('pp2').hidden = time < PAN; $('pp2').classList.toggle('on', !playing); $('pp2').setAttribute('aria-label', playing ? '일시정지' : '재생'); busy = $('pick').hidden; $('depart').hidden = time >= PAN || !!rec; $('depart').textContent = manual ? '이 방향으로 출발' : '바로 출발'; $('hint').hidden = time >= PAN || !!rec; $('pp').textContent = playing ? '일시정지' : time >= TOTAL ? '다시 보기' : '재생'; $('rec').textContent = rec ? '녹화 그만두기' : '영상 파일로 저장'; $('rec').classList.toggle('on', !!rec); $('seek').disabled = !!rec; $('pp').disabled = !!rec || manual; };
 function stopRec() { if (rec) { rec.cancel = true; rec.state !== 'inactive' && rec.stop(); rec = null; } }
 $('pp').onclick = () => { audio(); if (time >= TOTAL) { time = 0; manual = false; } playing = !playing; if (!playing) wind.g.gain.value = 0; ui(); };
 $('seek').oninput = e => { manual = false; time = +e.target.value; pose(time); draw(); ui(); };
 $('snd').onclick = () => { snd = !snd; if (mix) mix.gain.value = snd ? 1 : 0; $('snd').textContent = snd ? '소리 끄기' : '소리 켜기'; };
 $('rec').onclick = () => {
   if (rec) { stopRec(); playing = false; $('msg').textContent = '녹화를 그만뒀어요.'; return ui(); }
+  if (big) { setBig(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }
   audio(); const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)); if (!type || !out.captureStream) { $('msg').textContent = '이 브라우저는 영상 저장을 지원하지 않아요. PC 크롬에서 열어 주세요.'; return; }
   const st = out.captureStream(30); recDst.stream.getAudioTracks().forEach(x => st.addTrack(x)); const r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 16e6 }), parts = []; rec = r; r.ondataavailable = e => e.data.size && parts.push(e.data);
   r.onstop = () => { if (r.cancel) return; rec = null; const ext = type.includes('mp4') ? 'mp4' : 'webm'; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(parts, { type: type.split(';')[0] })); const a = $('dl'); a.href = url; a.download = `${mode === 'jump' ? '방방' : '시소'}_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.${ext}`; a.hidden = false; a.click(); $('msg').textContent = '저장했어요. 내려받기가 안 됐으면 아래 버튼을 누르세요.'; ui(); };
   $('dl').hidden = true; time = 0; manual = false; lookPitch = 0; pose(0); draw(); r.start(500); playing = true; $('msg').textContent = `녹화 중이에요. ${Math.round(TOTAL)}초 동안 이 탭을 그대로 두세요.`; ui();
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; $('msg').textContent = '다른 탭으로 가서 녹화가 중단됐어요. 다시 눌러 주세요.'; ui(); } });
-$('back').onclick = () => { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; show('pick'); busy = false; map.invalidateSize(); warm(); };
+$('back').onclick = () => { if (big) setBig(false); stopRec(); playing = false; if (wind) wind.g.gain.value = 0; show('pick'); busy = false; map.invalidateSize(); warm(); };
 
 /* ---------- 불러오는 화면 ---------- */
 let cancelled = false, loadPct = 0;
 const TIPS = ['건물을 콕 찍으면 그 건물 앞에서 출발해요', '마지막엔 동네 뒷산이 떨어져요', '노을로 바꾸면 분위기가 달라져요', '한 번 불러온 동네는 다음에 더 빨리 열려요'];
 let tipTimer = 0;
-function loading(msg, pct) {
-  if (msg === null) { $('load').hidden = true; clearInterval(tipTimer); return; }
-  if ($('load').hidden) { loadPct = 0; $('load').hidden = false; let i = Math.floor(Math.random() * TIPS.length); const next = () => $('ltip').textContent = TIPS[i++ % TIPS.length]; next(); clearInterval(tipTimer); tipTimer = setInterval(next, 4500); $('lstop').focus({ preventScroll: true }); }
-  loadPct = Math.max(loadPct, pct || 0); $('lmsg').textContent = msg; $('lbar').style.width = loadPct + '%'; $('lpct').textContent = Math.round(loadPct) + '%'; $('lprog').setAttribute('aria-valuenow', Math.round(loadPct));
+let goal = 0, cap = 0, barTimer = 0, creep = 0;
+// 진행률은 늘 1%씩 오른다. 단계가 끝나면 빠르게 따라가고, 기다리는 동안에는 다음 단계 앞까지 천천히 오른다
+function paint() { $('lbar').style.transform = `scaleX(${loadPct / 100})`; $('lpct').textContent = loadPct + '%'; $('lprog').setAttribute('aria-valuenow', loadPct); }
+function stepBar() { if (loadPct < goal) loadPct++; else if (loadPct < cap && ++creep >= 7 + (loadPct - goal) * .35) { creep = 0; loadPct++; } else return; paint(); }
+function loading(msg, pct, upTo) {
+  if (msg === null) { $('load').hidden = true; clearInterval(tipTimer); clearInterval(barTimer); return; }
+  if ($('load').hidden) { loadPct = goal = cap = creep = 0; paint(); $('load').hidden = false; let i = Math.floor(Math.random() * TIPS.length); const next = () => $('ltip').textContent = TIPS[i++ % TIPS.length]; next(); clearInterval(tipTimer); tipTimer = setInterval(next, 4500); clearInterval(barTimer); barTimer = setInterval(stepBar, 45); $('lstop').focus({ preventScroll: true }); }
+  goal = Math.max(goal, Math.round(pct || 0)); cap = Math.max(cap, upTo || goal); if ($('lmsg').textContent !== msg) $('lmsg').textContent = msg;
 }
+async function fillBar() { while (loadPct < 100 && !cancelled) { loadPct++; paint(); await sleep(12); } }
 $('lstop').onclick = () => { cancelled = true; busy = false; loadId++; loading(null); };
 
 /* ---------- 지역 선택 ---------- */
@@ -427,10 +454,10 @@ for (const r of document.querySelectorAll('[name=mode]')) r.onchange = () => set
 for (const r of document.querySelectorAll('[name=sky]')) r.onchange = () => setDusk(r.value === 'dusk');
 setMode(document.querySelector('[name=mode]:checked').value); setDusk(document.querySelector('[name=sky]:checked').value === 'dusk');
 $('go').onclick = async () => {
-  audio(); $('go').disabled = true; $('err').textContent = ''; cancelled = false; busy = true; const say = (m, p) => cancelled || loading(m, p), key = window.VWORLD_KEY || ''; realOn = false; let fell = false;
+  audio(); $('go').disabled = true; $('err').textContent = ''; cancelled = false; busy = true; const say = (m, p, c) => cancelled || loading(m, p, c), key = window.VWORLD_KEY || ''; realOn = false; let fell = false;
   if (key) {
     try {
-      say('실사 3D 지도를 열고 있어요', 3); const bs = await openReal(key, sel.lat, sel.lon, say), spot = findSpot(bs), off = Math.hypot(spot.x, spot.z); let yaw = 0;
+      say('실사 3D 지도를 열고 있어요', 2, 40); const bs = await openReal(key, sel.lat, sel.lon, say), spot = findSpot(bs), off = Math.hypot(spot.x, spot.z); let yaw = 0;
       if (off > 3) yaw = Math.atan2(-spot.x, spot.z); else { let m = 0; for (const b of bs) { const d = Math.hypot(b.x, b.z), v = b.h / Math.max(d, 25); if (v > m) { m = v; yaw = Math.atan2(b.x, -b.z); } } }
       real.lat = sel.lat - spot.z / (D2R * R); real.lon = sel.lon + spot.x / (D2R * R * Math.cos(sel.lat * D2R)); real.yaw = yaw; real.g = await terrain(real.lat, real.lon);
       { const near = r => bs.reduce((m, b) => Math.hypot(b.x - spot.x, b.z - spot.z) < r ? Math.max(m, b.h) : m, 0); if (spot.c < 4) real.g += near(7); // 빈터가 없으면 지붕 위에서 출발

@@ -124,7 +124,7 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
 .phone:not(.tablet) #cats{display:grid;grid-template-columns:repeat(3,1fr)}.phone:not(.tablet) #cats button{padding:0 4px;min-height:48px;font-size:16px}
 .phone:not(.tablet) .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.phone .go{padding:0 0 12px}.phone:not(.tablet) .go{border-radius:14px}.phone .card canvas,.phone .card img{border:0;margin-bottom:9px}.phone:not(.tablet) .card strong{padding:0 12px;font-size:17px}.phone:not(.tablet) .card span{padding:3px 12px 0;font-size:14px}.phone:not(.tablet) .card em{margin-right:10px}.phone .card .star{top:6px;right:6px}.phone:not(.tablet) #cards h3{font-size:22px}
 @media (prefers-reduced-motion:reduce){.go{transition:none}.go:hover{translate:none}}
-</style></head>
+.stat{margin:28px 0 8px;text-align:center;font-size:14px;color:#8fa0bf}</style></head>
 <body>
 <nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">🏠 홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
 <main id="home">
@@ -134,7 +134,7 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
   <div id="find"><input id="search" type="search" placeholder="게임 이름이나 번호로 찾기" aria-label="게임 찾기" autocomplete="off"></div>
   <div id="cats" role="group" aria-label="게임 종류"></div>
   <div id="bar"><button id="back" hidden>◀ 뒤로</button><h2 id="famname"></h2></div>
-  <div id="cards" class="grid"></div><button id="more" hidden></button><p id="none" hidden></p>
+  <div id="cards" class="grid"></div><button id="more" hidden></button><p id="none" hidden></p><p class="stat">방문수를 익명으로 집계해요.</p>
 </main>
 <main id="stage" hidden>
   <section class="tv">
@@ -163,6 +163,7 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
   </section>
 </main>
 <script src="rest.js?v=1"></script>
+<script src="stats.js?v=1"></script>
 <script src="g3d.js?v=2"></script>
 <script>
 {
@@ -2971,7 +2972,9 @@ function visit(key, how) {  // how가 pop이면 뒤로 가기로 온 것이라 �
   if (sport === 'home') { showRecords(); showList(); } else { $('game').textContent = `${NO[sport]}번 ` + (sport === 'baseball' ? '야구 · 추억의 홈런왕' : SPORTS[sport]); sport === 'baseball' ? controls() : miniControls(); }
   if (how !== 'pop') try { if (was === 'home' && sport !== 'home') history.pushState({ in: 1 }, '', urlOf(sport)); else history.replaceState(sport === 'home' ? null : history.state, '', urlOf(sport)); } catch {}
   scrollTo(0, sport === 'home' ? top0 : 0);
+  if (sport !== 'home') window.Visit?.('/game/' + sport, SPORTS[sport]);  // 어떤 게임을 열었는지 셈
 }
+window.Visit?.('/', '추억 오락관 첫 화면');
 let top0 = 0;  // 게임을 하고 돌아오면 보던 자리로
 $('pick').addEventListener('change', e => { e.target.value === 'home' ? goHome() : visit(e.target.value); e.target.blur(); });
 const jump = d => { const a = sport === 'home' ? EASY : near(), i = a.indexOf(sport); visit(a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length]); };  // 홈에서 고른 묶음 안에서 넘어감

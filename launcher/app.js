@@ -188,7 +188,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function openReal(key, lat, lon, say) {
   if (real && real.key !== key) closeReal();
   if (!real) {
-    window.vworldKey = key; window.vworldStart = [lon, lat]; const f = document.createElement('iframe'); f.src = 'vworld.html'; f.title = '실사 지도'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    window.vworldKey = key; window.vworldStart = [lon, lat]; const f = document.createElement('iframe'); f.src = 'vworld.html?v=2'; f.title = '실사 지도'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;border:0;opacity:.01;pointer-events:none;z-index:-1`; document.body.append(f); real = { f, key };
     let v; for (let i = 0; i < 100 && !(v = f.contentWindow?.ws3d?.viewer)?.scene; i++) { if (f.contentWindow?.vwError) break; await sleep(250); }
     if (!v?.scene) { const e = f.contentWindow?.vwError; closeReal(); throw Error(e ? 'key' : 'time'); }

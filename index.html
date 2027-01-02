@@ -2921,7 +2921,7 @@ const RETRO = [  // 첫 화면에 펼쳐 놓는 추억의 대표 게임
 ].map(([t, a]) => [t, a.filter(k => SPORTS[k])]), BEST = RETRO.flatMap(h => h[1]);
 const EASY = ['still-1', 'keep-1', 'putt-3', 'sling-1', 'blocks', 'brick-1', 'galaxy', 'dodge-1', 'crane-1', 'whack-1', 'baseball', 'sprint', 'dodgeball', 'armwrestle'], HARD = ['', '쉬움', '보통', '어려움'];
 let favs = []; try { favs = (JSON.parse(localStorage.getItem('olympic-favs')) || []).filter(k => SPORTS[k]); } catch {}
-let cat = 'best', fam = '', list = BEST, grouped = false, shown = 60;  // 첫 화면은 추억의 대표 게임
+let cat = 'all', fam = '', list = BEST, grouped = false, shown = 60;  // 첫 화면은 전부 보기
 const drawn = new Set(), seen = new Set();
 function drawCard(id) {  // 카드 그림은 실제 게임 화면을 그대로 옮겨 그림
   const el = $('card-' + id), k = FAMS[id] ? FAMS[id][0] : id; drawn.add(id); if (!el) return;
@@ -2981,7 +2981,7 @@ if (window.Rest) {  // 쉬어 가기 안내
   Rest.start({ playing: () => play[sport]?.mode === 'play', quiet: () => sport === 'home' || sport === 'craft' || (play[sport] && (play[sport].mode === 'title' || (play[sport].mode === 'over' && play[sport].t > 1.6))), pause: () => held.clear(), stop: goHome });
 }
 $('intro').textContent = '그 시절 골목과 오락실 게임을 3D로'; $('no3d').hidden = in3();
-$('cats').innerHTML = [['best', '대표 게임'], ['fav', '']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}">${t}</button>`).join('') + [['추억의 놀이', '추억의 놀이'], ['오락실', '오락실'], ['sports', '스포츠'], ['두뇌', '두뇌'], ['순발력', '순발력'], ['all', '전부 보기']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}" class="sub">${t}</button>`).join('') + '<button data-go="craft" id="cat-craft">블록 나라</button>';
+$('cats').innerHTML = [['all', '전부 보기'], ['best', '대표 게임'], ['fav', '']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}">${t}</button>`).join('') + [['추억의 놀이', '추억의 놀이'], ['오락실', '오락실'], ['sports', '스포츠'], ['두뇌', '두뇌'], ['순발력', '순발력']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}" class="sub">${t}</button>`).join('') + '<button data-go="craft" id="cat-craft">블록 나라</button>';
 const look = (a, b) => { cat = a; fam = b; shown = 60; $('search').value = ''; showList(); scrollTo(0, 0); };
 let from = 0; $('home').addEventListener('click', e => {  // 카드는 그때그때 새로 만들어서 한곳에서 받음
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
@@ -2990,7 +2990,7 @@ let from = 0; $('home').addEventListener('click', e => {  // 카드는 그때그
 $('back').addEventListener('click', () => { if (history.state?.fam) return history.back(); look(cat, ''); scrollTo(0, from); }); $('more').addEventListener('click', () => { shown += 60; showList(); });
 $('fav').addEventListener('click', e => { toggleFav(sport); if (e.detail) e.currentTarget.blur(); });
 $('search').addEventListener('input', () => { shown = 60; showList(); }); $('any').addEventListener('click', () => { const a = list.filter(k => (MINI[k]?.hardness || 1) < 3); visit(pick(a.length ? a : list.length ? list : EASY)); });
-$('tab-home').addEventListener('click', e => { if (sport === 'home') { look('best', ''); try { history.replaceState(null, '', urlOf('home')); } catch {} } else goHome(); if (e.detail) e.currentTarget.blur(); });
+$('tab-home').addEventListener('click', e => { if (sport === 'home') { look('all', ''); try { history.replaceState(null, '', urlOf('home')); } catch {} } else goHome(); if (e.detail) e.currentTarget.blur(); });
 try { history.scrollRestoration = 'manual'; } catch {}
 let leaving = 0;
 function goHome() {  // 홈 버튼과 Esc도 뒤로 가기와 같은 길로 돌아감

@@ -1,32 +1,45 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 동네 발사대</title>
-<link rel="stylesheet" href="lib/leaflet.css"><meta name="description" content="지도에서 우리 동네를 찍으면 그 자리에서 시소와 방방으로 우주까지 날아오르는 1인칭 영상을 만들어요.">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 동네 전경</title><meta name="apple-mobile-web-app-title" content="우리 동네 전경">
+<link rel="stylesheet" href="lib/leaflet.css"><meta name="description" content="지금 있는 동네를 실사 3D로 둘러보고, 그 자리에서 시소와 방방으로 우주까지 날아오르는 1인칭 영상을 만들어요.">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#123c3a;color:#fff;font:16px/1.5 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:dark}
 button,input{font:inherit}button{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#215c58;color:#fff;font-weight:700;cursor:pointer}button:hover{background:#2b716c}button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid #ffe14a;outline-offset:2px}
 .main{background:#ef6a3a;color:#1c0d05}.main:hover{background:#ff8255}
-#pick{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);min-height:100vh}#map{min-height:100vh;background:#0b2326}
-.side{padding:24px 28px;display:flex;flex-direction:column;gap:18px}h1{font-size:36px;line-height:1.15;margin:0;word-break:keep-all}p{margin:0;word-break:keep-all}
-#chips{display:flex;flex-wrap:wrap;gap:8px}#chips button{padding:0 13px;font-weight:600}#chips button[aria-pressed=true]{background:#ffe14a;color:#1b2422}
-label{display:grid;gap:6px;font-weight:700}input[type=text]{min-height:46px;border:2px solid #3b7f7a;border-radius:10px;background:#0c2b2a;color:#fff;padding:0 12px;width:100%}#go{min-height:56px;font-size:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;margin-bottom:6px;padding:0}.r{position:relative;display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#215c58;cursor:pointer}.r input{position:absolute;opacity:0}.r:has(:checked){background:#ffe14a;color:#1b2422}.r:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}#rv{color:#ffe14a;font-weight:700}.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#photo{position:absolute;opacity:0;width:1px}#photo:focus-visible~span{outline:2px solid #ffe14a}#pname{overflow-wrap:anywhere}details{background:#0c2b2a;border-radius:10px;padding:10px 14px}details[open]{display:grid;gap:12px}summary{cursor:pointer;font-weight:700;min-height:30px}details a{color:#ffe14a}details p{margin:8px 0}.ck{display:flex;align-items:center;min-height:44px}.ck input{width:20px;height:20px}#err{color:#ffd0bd}
-#play{display:flex;justify-content:center;align-items:center;gap:28px;min-height:100vh;padding:16px;flex-wrap:wrap}#out{height:min(94vh,1280px);max-width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:contain}
+p{margin:0;word-break:keep-all}
+#pick{position:relative;height:100vh;height:100dvh}#map{position:absolute;inset:0;background:#0b2326;cursor:crosshair}
+.bar{position:absolute;z-index:1000;left:50%;bottom:28px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:grid;gap:10px;padding:14px;border-radius:18px;background:#123c3a}
+.bar p{text-align:center}.bar p:empty{display:none}.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}fieldset{border:0;margin:0;padding:0;display:flex;gap:6px}
+.r{position:relative;display:grid;place-items:center;min-height:44px;padding:0 13px;border-radius:10px;background:#215c58;cursor:pointer;font-weight:700}.r input{position:absolute;opacity:0}.r:has(:checked){background:#ffe14a;color:#1b2422}.r:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}#here{padding:0 13px}#go{min-height:60px;font-size:20px}
+#load{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:#7cc4e8;color:#0d2b3a;overflow:auto}
+#load svg{width:min(400px,86vw,46vh);height:auto;flex:none}#load strong{font-size:30px;line-height:1.15;word-break:keep-all}#lmsg{font-size:18px;font-weight:700}#lprog{width:min(360px,86vw);height:16px;border-radius:8px;background:#ffffff80;overflow:hidden;flex:none}#lbar{display:block;height:100%;width:0;background:#e8602c;border-radius:8px;transition:width .5s}#lpct{font-variant-numeric:tabular-nums}#ltip{min-height:48px}#lstop{background:#0d2b3a;flex:none}#lstop:hover{background:#1c4459}
+.sun{fill:#ffe14a}.cl{fill:#fff;animation:drift 7s ease-in-out infinite alternate}.c2{animation-duration:9s;animation-direction:alternate-reverse}.town{fill:#f4efe4}.win{stroke:#6f93a8;stroke-width:8;stroke-dasharray:7 5;fill:none}.sand{fill:#e6c891}.leg{fill:#3c5fa8}.plank{fill:#2f9c95;transform-origin:200px 306px;animation:tilt 2.4s infinite}.seat{fill:#f4c542}.skin{fill:#eebd97}.hair{fill:#33241c}.suit{fill:#e8703a}.arm,.pant{stroke:#e8703a;stroke-width:8;stroke-linecap:round;fill:none}.pant{stroke:#2c3d5c}.rider{animation:fly 2.4s infinite}.rock{fill:#8a6f52;animation:fall 2.4s infinite}.tree{fill:#3c7a3a}
+@keyframes drift{to{transform:translateX(34px)}}@keyframes tilt{0%,28%{transform:rotate(-9deg)}34%,84%{transform:rotate(9deg)}92%,100%{transform:rotate(-9deg)}}
+@keyframes fly{0%,30%{transform:translateY(16px)}58%{transform:translateY(-225px) rotate(14deg);animation-timing-function:ease-in}84%{transform:translateY(-16px)}92%,100%{transform:translateY(16px)}}
+@keyframes fall{0%{transform:translateY(-330px);animation-timing-function:ease-in}30%{transform:translateY(-14px)}35%,80%{transform:translateY(18px);opacity:1}88%,99%{transform:translateY(18px);opacity:0}100%{transform:translateY(-330px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#load *{animation:none!important}}
+#err{color:#ffd0bd}
+#play{display:flex;justify-content:center;align-items:center;gap:28px;min-height:100vh;padding:12px;flex-wrap:wrap}.view{position:relative;height:min(94vh,1280px);aspect-ratio:9/16;max-width:100%}#out{display:block;width:100%;height:100%;border-radius:14px;background:#000;touch-action:none;cursor:grab}#out:active{cursor:grabbing}
+.ar{position:absolute;top:50%;width:52px;height:64px;margin-top:-32px;padding:0;display:grid;place-items:center;background:#0c2b2ab8;touch-action:none;user-select:none;-webkit-user-select:none}.ar svg{width:30px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#left{left:8px}#right{right:8px}
+#depart{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);min-height:56px;padding:0 26px;font-size:19px;white-space:nowrap}#hint{position:absolute;left:12px;right:12px;bottom:calc(13% + 66px);text-align:center;font-weight:700;text-shadow:0 1px 4px #000,0 0 2px #000;pointer-events:none}
 .ctl{display:grid;gap:12px;width:280px}#rec.on{background:#ffe14a;color:#1b2422}a.main{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:700;text-decoration:none}input[type=range]{width:100%;height:44px;accent-color:#ef6a3a}
-@media(max-width:800px){#pick{grid-template-columns:minmax(0,1fr)}#map{min-height:44vh}.side{padding:20px 16px 32px}h1{font-size:30px}#out{height:auto;width:min(100%,calc(74vh*9/16))}.ctl{width:100%}}
+@media(max-width:800px){#play{gap:10px;padding:8px}.view{height:auto;width:min(100%,calc((100dvh - 190px)*9/16))}.ctl{width:100%;grid-template-columns:1fr 1fr;gap:8px}.ctl input,.ctl p,.ctl a{grid-column:1/-1}.ctl p:empty{display:none}#seek{height:30px}}
 </style></head><body>
-<section id="pick"><div id="map" aria-label="위성지도"></div><div class="side">
-<h1 id="h">어디서 날아오를까요?</h1><p>지역을 고르거나 지도에서 원하는 자리를 눌러 보세요. 건물을 찍으면 그 건물 앞에서 출발해요.</p>
-<div id="chips"></div>
-<div class="two"><fieldset><legend>무엇으로</legend><label class="r"><input type="radio" name="mode" value="seesaw" checked>시소</label><label class="r"><input type="radio" name="mode" value="jump">방방</label></fieldset>
-<fieldset><legend>하늘</legend><label class="r"><input type="radio" name="sky" value="day" checked>한낮</label><label class="r"><input type="radio" name="sky" value="dusk">노을</label></fieldset></div>
-<a id="rv" target="_blank" rel="noopener">찍은 자리 카카오 로드뷰로 보기 (새 창)</a>
-<div class="ph"><label class="r" for="photo">동네 사진 넣기 (선택)</label><input type="file" id="photo" accept="image/*"><button type="button" id="px" hidden>빼기</button><span id="pname" role="status"></span></div>
-<details id="vbox"><summary>실사 3D로 보기 (브이월드 인증키 필요)</summary><p>실제 외벽 사진이 입혀진 우리 동네 건물이 나와요. 키는 이 브라우저에만 저장돼요.</p>
-<label>브이월드 인증키<input type="text" id="vkey" autocomplete="off" spellcheck="false"></label><label class="ck"><input type="checkbox" id="usereal" checked>실사 3D 사용</label><a href="https://www.vworld.kr/dev/v4api.do" target="_blank" rel="noopener">무료 인증키 받기</a></details>
-<label>화면에 나올 지역 이름<input type="text" id="name" maxlength="20"></label>
-<label>첫 장면 제목<input type="text" id="title" maxlength="44"></label>
-<button class="main" id="go">이 자리에서 날아오르기</button><p id="err" role="alert"></p></div></section>
-<section id="play" hidden><canvas id="out" width="720" height="1280"></canvas><div class="ctl">
-<input type="range" id="seek" min="0" step="0.01" value="0" aria-label="재생 위치"><button id="pp">일시정지</button><button id="snd">소리 끄기</button><button class="main" id="rec">영상 파일로 저장</button><p id="msg" role="status"></p><a class="main" id="dl" hidden>영상 내려받기</a><button id="back">다른 지역 고르기</button></div></section>
-<script src="lib/three.min.js"></script><script src="lib/leaflet.js"></script><script src="config.js"></script><script src="app.js?v=2"></script></body></html>
+<section id="pick"><div id="map" aria-label="출발할 자리를 고르는 위성지도"></div>
+<div class="bar"><p id="geo" role="status"></p><div class="row"><fieldset aria-label="무엇으로 날아오를까요"><label class="r"><input type="radio" name="mode" value="seesaw" checked>시소</label><label class="r"><input type="radio" name="mode" value="jump">방방</label></fieldset>
+<fieldset aria-label="하늘"><label class="r"><input type="radio" name="sky" value="day" checked>한낮</label><label class="r"><input type="radio" name="sky" value="dusk">노을</label></fieldset><button type="button" id="here">내 위치</button></div>
+<button class="main" id="go">여기서 날아오르기</button><p id="err" role="alert"></p></div></section>
+<div id="load" hidden role="dialog" aria-modal="true" aria-label="불러오는 중"><svg viewBox="0 0 400 380" aria-hidden="true">
+<circle class="sun" cx="322" cy="66" r="30"/><g class="cl c1"><ellipse cx="80" cy="92" rx="42" ry="15"/><ellipse cx="98" cy="80" rx="24" ry="17"/></g><g class="cl c2"><ellipse cx="270" cy="150" rx="36" ry="12"/><ellipse cx="256" cy="140" rx="20" ry="14"/></g>
+<g class="town"><path d="M20 320V232h46v88zM74 320V196h52v124zM134 320v-66h40v66zM226 320V212h50v108zM284 320v-58h38v58zM330 320V186h50v134z"/><path class="win" d="M30 246h26m-26 20h26m-26 20h26M84 212h32m-32 20h32m-32 20h32m-32 20h32m-32 20h32M144 268h20m-20 20h20M236 228h30m-30 20h30m-30 20h30m-30 20h30M292 276h22m-22 20h22M340 202h30m-30 20h30m-30 20h30m-30 20h30m-30 20h30"/></g>
+<rect class="sand" y="318" width="400" height="62"/>
+<path class="leg" d="M200 306l-24 38h48z"/><g class="plank"><rect x="82" y="300" width="236" height="11" rx="5.5"/><rect class="seat" x="82" y="292" width="40" height="10" rx="4"/><rect class="seat" x="278" y="292" width="40" height="10" rx="4"/></g>
+<g class="rider"><circle class="skin" cx="102" cy="238" r="14"/><path class="hair" d="M88 236a14 14 0 0 1 28 0q-14-8-28 0z"/><rect class="suit" x="89" y="252" width="26" height="30" rx="10"/><path class="arm" d="M92 260l-16-14M112 260l16-14"/><path class="pant" d="M96 280l-6 14M108 280l6 14"/></g>
+<g class="rock"><path d="M276 286l6-30 20-14 20 12 8 32z"/><path class="tree" d="M290 250l8-22 8 22zM308 256l7-18 7 18z"/></g></svg>
+<strong>우리 동네 전경</strong><p id="lmsg" role="status"></p><div id="lprog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="lbar"></i></div><b id="lpct">0%</b><p id="ltip"></p><button type="button" id="lstop">그만두기</button></div>
+<section id="play" hidden><div class="view"><canvas id="out" width="720" height="1280" aria-label="끌어서 둘러볼 수 있는 동네 화면"></canvas>
+<button type="button" id="left" class="ar" aria-label="왼쪽 보기"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" id="right" class="ar" aria-label="오른쪽 보기"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+<p id="hint">화면을 끌거나 화살표를 누르면 둘러볼 수 있어요</p><button type="button" id="depart" class="main">바로 출발</button></div><div class="ctl">
+<input type="range" id="seek" min="0" step="0.01" value="0" aria-label="재생 위치"><button id="pp">일시정지</button><button id="snd">소리 끄기</button><button class="main" id="rec">영상 파일로 저장</button><p id="msg" role="status"></p><a class="main" id="dl" hidden>영상 내려받기</a><button id="back">다른 자리 고르기</button></div></section>
+<script src="lib/three.min.js"></script><script src="lib/leaflet.js"></script><script src="config.js?v=4"></script><script src="app.js?v=5"></script></body></html>

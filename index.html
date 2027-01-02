@@ -109,7 +109,7 @@ html:has(.wide){overflow:hidden}
 #home header{position:relative;display:flex;align-items:flex-end;min-height:clamp(300px,40vh,420px);padding:28px 34px;border-radius:22px;overflow:hidden;background:linear-gradient(90deg,#0a1120f0 0,#0a1120b8 36%,#0a112000 66%),url(home.jpg) 72% 38%/cover #14203a}
 #home h1{font-size:clamp(46px,7.4vw,88px);font-weight:900;font-style:italic;line-height:.98;letter-spacing:-.05em}#home h1 span{color:#ffe23d}#home header p{margin:10px 0 0;font-size:19px;color:#e3eaf6}#home header #tally{font-size:16px;color:#c6d1e4;white-space:pre-wrap;font-variant-numeric:tabular-nums}
 .starts{display:flex;gap:10px;margin-top:18px}.starts button{min-height:58px;padding:0 26px;border-radius:14px;font-size:19px;font-weight:800;white-space:nowrap}.starts .main{background:#ffe23d;color:#1a1600}.starts .main:hover{background:#fff07c}.starts #any{background:#0d1626e0;color:#fff}.starts #any:hover{background:#24324f}
-#parents{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 20px;padding:8px 18px;border-radius:14px;background:#14203a;word-break:keep-all}#parents details{flex:1 1 300px;min-width:0}#parents summary{display:flex;align-items:center;min-height:46px;font-size:17px;font-weight:800;color:#fff;cursor:pointer}#parents summary::-webkit-details-marker{display:none}#parents summary::after{content:'읽어 보기';margin-left:12px;padding:3px 10px;border-radius:8px;background:#2b3c60;font-size:14px;font-weight:700;white-space:nowrap}#parents details[open] summary::after{content:'접기'}#parents p{margin:0 0 10px;max-width:42em;font-size:16px;line-height:1.6;color:#dbe4f3}#restset{display:flex;align-items:center;gap:10px;min-height:46px;font-size:16px;color:#dbe4f3}#restset[hidden]{display:none}#restmin{min-height:46px;padding:0 12px;border:0;border-radius:12px;background:#1f2c47;color:#fff;font-size:16px;font-weight:700}#no3d{margin:0;color:#ffd75c}#search{min-height:56px;border-radius:14px;padding:0 20px;font-size:18px;background:#14203a;color:#fff}#search::placeholder{color:#aab6cb;opacity:1}
+#parents{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 20px;padding:8px 18px;border-radius:14px;background:#14203a;word-break:keep-all}#parents details{flex:1 1 300px;min-width:0}#parents summary{display:flex;align-items:center;min-height:46px;font-size:17px;font-weight:800;color:#fff;cursor:pointer}#parents summary::-webkit-details-marker{display:none}#parents summary::after{content:'읽어 보기';margin-left:12px;padding:3px 10px;border-radius:8px;background:#2b3c60;font-size:14px;font-weight:700;white-space:nowrap}#parents details[open] summary::after{content:'접기'}#parents p{margin:0 0 10px;max-width:42em;font-size:16px;line-height:1.6;color:#dbe4f3}#no3d{margin:0;color:#ffd75c}#search{min-height:56px;border-radius:14px;padding:0 20px;font-size:18px;background:#14203a;color:#fff}#search::placeholder{color:#aab6cb;opacity:1}
 #cats{gap:8px}#cats button{min-height:48px;padding:0 18px;border-radius:12px;font-size:17px;font-weight:700;background:#1f2c47}#cats button:hover{background:#2b3c60}#cats .sub{background:#1f2c47}#cats button[aria-pressed=true],#cats .sub[aria-pressed=true]{background:#ffe23d;color:#1a1600}#cats #cat-craft{background:#2c7a35}
 #cards h3{margin:18px 0 0;font-size:25px;font-weight:900;letter-spacing:-.03em;color:#fff}#famname{font-size:25px;font-weight:900}#back{font-weight:800}
 .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 16px}
@@ -124,17 +124,17 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
 .phone:not(.tablet) #cats{display:grid;grid-template-columns:repeat(3,1fr)}.phone:not(.tablet) #cats button{padding:0 4px;min-height:48px;font-size:16px}
 .phone:not(.tablet) .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.phone .go{padding:0 0 12px}.phone:not(.tablet) .go{border-radius:14px}.phone .card canvas,.phone .card img{border:0;margin-bottom:9px}.phone:not(.tablet) .card strong{padding:0 12px;font-size:17px}.phone:not(.tablet) .card span{padding:3px 12px 0;font-size:14px}.phone:not(.tablet) .card em{margin-right:10px}.phone .card .star{top:6px;right:6px}.phone:not(.tablet) #cards h3{font-size:22px}
 @media (prefers-reduced-motion:reduce){.go{transition:none}.go:hover{translate:none}}
-.stat{margin:28px 0 8px;text-align:center;font-size:14px;color:#8fa0bf}</style></head>
+.stat{position:relative;margin:28px 0 8px;padding:0 48px;text-align:center;font-size:14px;line-height:44px;color:#8fa0bf}.stat a{position:absolute;right:0;top:0;width:44px;height:44px;color:#33415f;font-size:24px;text-decoration:none}.stat a:focus-visible{outline:3px solid #ffe23d}</style></head>
 <body>
 <nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">🏠 홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
 <main id="home">
   <header><div><h1>추억 <span>오락관</span></h1><p id="intro"></p><p id="tally"></p><div class="starts"><button data-pro="1" class="main">야구 시작</button><button id="any">아무거나 하기</button></div></div></header>
-  <section id="parents"><details><summary>부모님께: 이 게임을 만든 이유</summary><p>아이들이 쇼츠 영상에 오래 빠져 있는 모습을 보고 만들었어요. 끝없이 넘기는 영상보다, 규칙이 간단하고 한 판이 금방 끝나는 게임이 낫겠다고 생각했어요.</p><p>스트레스를 받을 때 잠깐 즐기고 쉽게 그만둘 수 있게, 다음 게임으로 저절로 넘어가지 않아요. 부모님이 어릴 때 하던 놀이도 많으니 함께 해 보세요.</p><p>정해 둔 시간만큼 놀면, 하던 판이 끝난 뒤에 쉬어 가자고 알려 줘요. 억지로 막지는 않아요.</p></details><label id="restset" hidden>쉬어 가기 안내 <select id="restmin"></select></label></section>
+  <section id="parents"><details><summary>부모님께: 이 게임을 만든 이유</summary><p>아이들이 쇼츠 영상에 오래 빠져 있는 모습을 보고 만들었어요. 끝없이 넘기는 영상보다, 규칙이 간단하고 한 판이 금방 끝나는 게임이 낫겠다고 생각했어요.</p><p>스트레스를 받을 때 잠깐 즐기고 쉽게 그만둘 수 있게, 다음 게임으로 저절로 넘어가지 않아요. 부모님이 어릴 때 하던 놀이도 많으니 함께 해 보세요.</p></details></section>
   <p id="no3d" hidden>이 기기에서는 3D를 켤 수 없어서 간단한 그림으로 보여 드려요.</p>
   <div id="find"><input id="search" type="search" placeholder="게임 이름이나 번호로 찾기" aria-label="게임 찾기" autocomplete="off"></div>
   <div id="cats" role="group" aria-label="게임 종류"></div>
   <div id="bar"><button id="back" hidden>◀ 뒤로</button><h2 id="famname"></h2></div>
-  <div id="cards" class="grid"></div><button id="more" hidden></button><p id="none" hidden></p><p class="stat">방문수를 익명으로 집계해요.</p>
+  <div id="cards" class="grid"></div><button id="more" hidden></button><p id="none" hidden></p><footer class="stat">방문수를 익명으로 집계해요.<a href="https://pcwook-game.goatcounter.com" target="_blank" rel="noopener nofollow" aria-label="관리자 통계">·</a></footer>
 </main>
 <main id="stage" hidden>
   <section class="tv">
@@ -162,7 +162,6 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
     <p id="help"></p>
   </section>
 </main>
-<script src="rest.js?v=1"></script>
 <script src="stats.js?v=1"></script>
 <script src="g3d.js?v=2"></script>
 <script>
@@ -2871,11 +2870,10 @@ const ready2 = k => { if (MINI[k] && !play[k]) { play[k] = { mode: 'title', t: 0
 function finish(m) { const [value, label, medal] = MINI[sport].done(m); m.result = { label, medal, fresh: award(sport, value, label, medal) }; m.mode = 'over'; m.t = 0; medal || (MINI[sport].arcade && m.result.fresh) ? sfx.homer() : sfx.over(); }
 function pressMini() {
   const G = MINI[sport], m = play[sport];
-  if (m.mode === 'over' && m.t > .6 && window.Rest?.block()) return;
   if (m.mode === 'title' || (m.mode === 'over' && m.t > .6)) { m.mode = 'play'; m.t = 0; G.reset(m); sfx.start(); } else if (m.mode === 'play') G.press(m);
 }
 function second() { if (sport === 'baseball') return defending() ? pickoff() : steal(); const G = MINI[sport], m = play[sport]; if (G && G.alt && m.mode === 'play') G.alt(m); }
-function stepMini(dt) { if (window.Rest?.open()) return; const G = MINI[sport], m = play[sport]; g.clock += dt; if (m.mode !== 'title') m.t += dt; if (m.mode === 'play') G.update(m, dt); }
+function stepMini(dt) { const G = MINI[sport], m = play[sport]; g.clock += dt; if (m.mode !== 'title') m.t += dt; if (m.mode === 'play') G.update(m, dt); }
 function miniControls() {
   const G = MINI[sport], m = play[sport]; for (const id of ['modes', 'kinds', 'tactics', 'uni']) put($(id), 'hidden', true);
   const on = m.mode === 'play'; put($('levels'), 'hidden', !!G.arcade && on); put($('dpad'), 'hidden', !(G.pad && on)); if (G.pad) document.querySelectorAll('[data-key]').forEach(b => put(b, 'hidden', !G.pad.includes(b.dataset.key)));
@@ -2979,10 +2977,6 @@ let top0 = 0;  // 게임을 하고 돌아오면 보던 자리로
 $('pick').addEventListener('change', e => { e.target.value === 'home' ? goHome() : visit(e.target.value); e.target.blur(); });
 const jump = d => { const a = sport === 'home' ? EASY : near(), i = a.indexOf(sport); visit(a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length]); };  // 홈에서 고른 묶음 안에서 넘어감
 for (const [id, d] of [['prev', -1], ['nextgame', 1]]) $(id).addEventListener('click', e => { jump(d); if (e.detail) e.currentTarget.blur(); });
-if (window.Rest) {  // 쉬어 가기 안내
-  $('restmin').innerHTML = Rest.CHOICES.map(([v, t]) => `<option value="${v}">${v ? t + '마다' : t}</option>`).join(''); const showRest = () => { $('restmin').value = Rest.min(); }; showRest(); addEventListener('pageshow', showRest); $('restmin').addEventListener('change', e => Rest.set(+e.target.value)); $('restset').hidden = false;
-  Rest.start({ playing: () => play[sport]?.mode === 'play', quiet: () => sport === 'home' || sport === 'craft' || (play[sport] && (play[sport].mode === 'title' || (play[sport].mode === 'over' && play[sport].t > 1.6))), pause: () => held.clear(), stop: goHome });
-}
 $('intro').textContent = '그 시절 골목과 오락실 게임을 3D로'; $('no3d').hidden = in3();
 $('cats').innerHTML = [['all', '전부 보기'], ['best', '대표 게임'], ['fav', '']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}">${t}</button>`).join('') + [['추억의 놀이', '추억의 놀이'], ['오락실', '오락실'], ['sports', '스포츠'], ['두뇌', '두뇌'], ['순발력', '순발력']].map(([k, t]) => `<button data-cat="${k}" id="cat-${k}" class="sub">${t}</button>`).join('') + '<button data-go="craft" id="cat-craft">블록 나라</button>';
 const look = (a, b) => { cat = a; fam = b; shown = 60; $('search').value = ''; showList(); scrollTo(0, 0); };

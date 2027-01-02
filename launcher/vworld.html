@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>브이월드 3D 지도</title><meta name="robots" content="noindex">
+<style>html,body,#vmap{margin:0;width:100%;height:100%;overflow:hidden;background:#000}</style></head><body><div id="vmap"></div>
+<script>
+// 실사 3D 지도 창: 부모 화면(app.js)이 카메라를 움직이고 그림을 가져간다
+const key = parent.vworldKey || '';
+document.write('<script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=' + encodeURIComponent(key) + '&domain=' + encodeURIComponent(location.host) + '"><\/script>');
+</script>
+<script>
+window.onload = () => {
+  try {
+    const [lon, lat] = parent.vworldStart; const map = window.map3d = new vw.Map();
+    map.setOption({ mapId: 'vmap', initPosition: new vw.CameraPosition(new vw.CoordZ(lon, lat, 700), new vw.Direction(0, -90, 0)), logo: true, navigation: false });
+    map.start();
+  } catch (e) { window.vwError = String(e && e.message || e); }
+};
+</script></body></html>

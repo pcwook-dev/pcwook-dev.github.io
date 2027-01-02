@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 동네 발사대</title>
+<link rel="stylesheet" href="lib/leaflet.css"><meta name="description" content="지도에서 우리 동네를 찍으면 그 자리에서 시소와 방방으로 우주까지 날아오르는 1인칭 영상을 만들어요.">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#123c3a;color:#fff;font:16px/1.5 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:dark}
+button,input{font:inherit}button{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#215c58;color:#fff;font-weight:700;cursor:pointer}button:hover{background:#2b716c}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #ffe14a;outline-offset:2px}
+.main{background:#ef6a3a;color:#1c0d05}.main:hover{background:#ff8255}
+#pick{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);min-height:100vh}#map{min-height:100vh;background:#0b2326}
+.side{padding:24px 28px;display:flex;flex-direction:column;gap:18px}h1{font-size:36px;line-height:1.15;margin:0;word-break:keep-all}p{margin:0;word-break:keep-all}
+#chips{display:flex;flex-wrap:wrap;gap:8px}#chips button{padding:0 13px;font-weight:600}#chips button[aria-pressed=true]{background:#ffe14a;color:#1b2422}
+label{display:grid;gap:6px;font-weight:700}input[type=text]{min-height:46px;border:2px solid #3b7f7a;border-radius:10px;background:#0c2b2a;color:#fff;padding:0 12px;width:100%}#go{min-height:56px;font-size:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;margin-bottom:6px;padding:0}.r{position:relative;display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#215c58;cursor:pointer}.r input{position:absolute;opacity:0}.r:has(:checked){background:#ffe14a;color:#1b2422}.r:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}#rv{color:#ffe14a;font-weight:700}.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#photo{position:absolute;opacity:0;width:1px}#photo:focus-visible~span{outline:2px solid #ffe14a}#pname{overflow-wrap:anywhere}details{background:#0c2b2a;border-radius:10px;padding:10px 14px}details[open]{display:grid;gap:12px}summary{cursor:pointer;font-weight:700;min-height:30px}details a{color:#ffe14a}details p{margin:8px 0}.ck{display:flex;align-items:center;min-height:44px}.ck input{width:20px;height:20px}#err{color:#ffd0bd}
+#play{display:flex;justify-content:center;align-items:center;gap:28px;min-height:100vh;padding:16px;flex-wrap:wrap}#out{height:min(94vh,1280px);max-width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:contain}
+.ctl{display:grid;gap:12px;width:280px}#rec.on{background:#ffe14a;color:#1b2422}a.main{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:700;text-decoration:none}input[type=range]{width:100%;height:44px;accent-color:#ef6a3a}
+@media(max-width:800px){#pick{grid-template-columns:minmax(0,1fr)}#map{min-height:44vh}.side{padding:20px 16px 32px}h1{font-size:30px}#out{height:auto;width:min(100%,calc(74vh*9/16))}.ctl{width:100%}}
+</style></head><body>
+<section id="pick"><div id="map" aria-label="위성지도"></div><div class="side">
+<h1 id="h">어디서 날아오를까요?</h1><p>지역을 고르거나 지도에서 원하는 자리를 눌러 보세요. 건물을 찍으면 그 건물 앞에서 출발해요.</p>
+<div id="chips"></div>
+<div class="two"><fieldset><legend>무엇으로</legend><label class="r"><input type="radio" name="mode" value="seesaw" checked>시소</label><label class="r"><input type="radio" name="mode" value="jump">방방</label></fieldset>
+<fieldset><legend>하늘</legend><label class="r"><input type="radio" name="sky" value="day" checked>한낮</label><label class="r"><input type="radio" name="sky" value="dusk">노을</label></fieldset></div>
+<a id="rv" target="_blank" rel="noopener">찍은 자리 카카오 로드뷰로 보기 (새 창)</a>
+<div class="ph"><label class="r" for="photo">동네 사진 넣기 (선택)</label><input type="file" id="photo" accept="image/*"><button type="button" id="px" hidden>빼기</button><span id="pname" role="status"></span></div>
+<details id="vbox"><summary>실사 3D로 보기 (브이월드 인증키 필요)</summary><p>실제 외벽 사진이 입혀진 우리 동네 건물이 나와요. 키는 이 브라우저에만 저장돼요.</p>
+<label>브이월드 인증키<input type="text" id="vkey" autocomplete="off" spellcheck="false"></label><label class="ck"><input type="checkbox" id="usereal" checked>실사 3D 사용</label><a href="https://www.vworld.kr/dev/v4api.do" target="_blank" rel="noopener">무료 인증키 받기</a></details>
+<label>화면에 나올 지역 이름<input type="text" id="name" maxlength="20"></label>
+<label>첫 장면 제목<input type="text" id="title" maxlength="44"></label>
+<button class="main" id="go">이 자리에서 날아오르기</button><p id="err" role="alert"></p></div></section>
+<section id="play" hidden><canvas id="out" width="720" height="1280"></canvas><div class="ctl">
+<input type="range" id="seek" min="0" step="0.01" value="0" aria-label="재생 위치"><button id="pp">일시정지</button><button id="snd">소리 끄기</button><button class="main" id="rec">영상 파일로 저장</button><p id="msg" role="status"></p><a class="main" id="dl" hidden>영상 내려받기</a><button id="back">다른 지역 고르기</button></div></section>
+<script src="lib/three.min.js"></script><script src="lib/leaflet.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>

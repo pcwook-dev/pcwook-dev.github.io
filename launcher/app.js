@@ -24,7 +24,7 @@ const JUMP = [
   ['', 0, 4374, 5.8, '구름 뚫는다!', '제발 살살 내려줘'], ['', 0, 13122, 6.6, '비행기 다니는 데잖아!', '귀가 먹먹해'], ['', 0, 39366, 8, '아직도 올라간다고?', '우주 갈 뻔했다']
 ];
 // 처음 PAN초 동안 동네를 한 바퀴 둘러본다. 손대면 멈추고 직접 둘러볼 수 있다
-const PAN = 9, LOOKH = 16; let baseYaw = 0, panAng = 0, lookPitch = 0, manual = false;
+const PAN = 9, LOOK0 = 16; let lookH = LOOK0, lookTilt = .02; let baseYaw = 0, panAng = 0, lookPitch = 0, manual = false;
 let STEPS, DROP, LAND, TOTAL, mode = 'seesaw';
 function setMode(m) { mode = m; STEPS = m === 'jump' ? JUMP : SEESAW; [DROP, LAND] = m === 'jump' ? [.45, .3] : [1.25, .75]; let t = PAN + 1.2; for (const s of STEPS) { s.t0 = t; t += DROP + s[3] + LAND; } TOTAL = t + 2; }
 setMode('seesaw');
@@ -182,20 +182,37 @@ function buildTown(bs, lat, lon) {
 /* ---------- 브이월드 실사 3D: 보이지 않는 창에서 지도를 그리고 그 그림을 배경으로 쓴다 ---------- */
 let real = null, realOn = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function openReal(key, lat, lon, say) {
-  if (real && real.key !== key) closeReal();
-  if (!real) {
+let engine = null, busy = false, warmId = 0;
+// 지도 엔진은 한 번만 연다. 지도에서 자리를 고르는 동안 미리 열어 둔다
+function openEngine(key, lat, lon) {
+  return engine ||= (async () => {
     window.vworldKey = key; window.vworldStart = [lon, lat]; const f = document.createElement('iframe'); f.src = 'vworld.html?v=2'; f.title = '실사 지도'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:0;top:0;width:${W * Q}px;height:${H * Q}px;border:0;opacity:.01;pointer-events:none;z-index:-1`; document.body.append(f); real = { f, key };
-    let v; for (let i = 0; i < 100 && !(v = f.contentWindow?.ws3d?.viewer)?.scene; i++) { if (cancelled) break; if (f.contentWindow?.vwError) break; say('실사 3D 지도를 열고 있어요', 4 + Math.min(i, 40) * .3); await sleep(250); } if (cancelled) { closeReal(); throw Error('cancel'); }
-    if (!v?.scene) { const e = f.contentWindow?.vwError; closeReal(); throw Error(e ? 'key' : 'time'); }
-    const C = f.contentWindow.Cesium || f.contentWindow.ws3d.common, m = f.contentWindow.map3d; await sleep(1500);
-    for (const n of ['poi_base', 'poi_bound', 'hybrid_bound']) try { m.getLayerElement(n).hide(); } catch { } try { const b = m.getLayerElement('facility_build'); b.show(); if (b._tileset) { b._tileset.maximumScreenSpaceError = phone ? 12 : 7; b._tileset.skipLevelOfDetail = false; b._tileset.customShader = new C.CustomShader({ lightingModel: C.LightingModel.UNLIT, fragmentShaderText: 'void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) { material.diffuse = material.diffuse * 0.9 + 0.025; }' }); } } catch { }
-    Object.assign(real, { v, C, S: v.scene }); v.useDefaultRenderLoop = false; v.scene.requestRenderMode = false; try { v.useBrowserRecommendedResolution = true; v.resolutionScale = 1; v.scene.globe.maximumScreenSpaceError = phone ? 1.5 : 1; v.scene.msaaSamples = phone ? 1 : 4; v.scene.screenSpaceCameraController.enableInputs = false; v.scene.globe.tileCacheSize = 1500; v.scene.fog.enabled = true; } catch { }
-  }
+    let v; for (let i = 0; i < 300 && !(v = f.contentWindow?.ws3d?.viewer)?.scene; i++) { if (f.contentWindow?.vwError) throw Error('key'); await sleep(100); } if (!v?.scene) throw Error('time');
+    const C = f.contentWindow.Cesium || f.contentWindow.ws3d.common, m = f.contentWindow.map3d, layer = n => { try { return m.getLayerElement(n); } catch { } };
+    for (let i = 0; i < 30 && !layer('facility_build')?._tileset; i++) await sleep(100);
+    for (const n of ['poi_base', 'poi_bound', 'hybrid_bound']) try { layer(n).hide(); } catch { }
+    v.useDefaultRenderLoop = false; v.scene.requestRenderMode = false;
+    try { v.useBrowserRecommendedResolution = true; v.resolutionScale = 1; v.scene.screenSpaceCameraController.enableInputs = false; v.scene.globe.tileCacheSize = 1500; v.scene.globe.preloadSiblings = true; v.scene.msaaSamples = phone ? 1 : 4; } catch { }
+    try { C.RequestScheduler.maximumRequestsPerServer = 24; C.RequestScheduler.maximumRequests = 80; } catch { }
+    let T = null; try { const b = layer('facility_build'); b.show(); T = b._tileset || null; if (T) { T.skipLevelOfDetail = false; T.cullRequestsWhileMoving = false; T.foveatedTimeDelay = 0; if (phone) T.maximumMemoryUsage = 256; T.customShader = new C.CustomShader({ lightingModel: C.LightingModel.UNLIT, fragmentShaderText: 'void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) { material.diffuse = material.diffuse * 0.9 + 0.025; }' }); } } catch { }
+    v.scene.canvas.addEventListener('webglcontextlost', () => { if (realOn) { realOn = false; playing = false; show('pick'); busy = false; $('err').textContent = '기기 메모리가 부족해 실사 지도가 멈췄어요. 다른 앱을 닫고 다시 눌러 주세요.'; } closeReal(); });
+    Object.assign(real, { v, C, S: v.scene, T }); detail(false); return real;
+  })().catch(e => { closeReal(); throw e; });
+}
+// 처음엔 거칠게 빨리, 화면이 뜬 뒤에 선명하게
+function detail(fine) { if (real.T) real.T.maximumScreenSpaceError = fine ? phone ? 12 : 7 : 20; real.S.globe.maximumScreenSpaceError = fine ? phone ? 1.5 : 1 : 2.5; }
+async function warm() {
+  const id = ++warmId, key = window.VWORLD_KEY; if (!key || busy) return; await sleep(500); if (id !== warmId || busy) return;
+  try { await openEngine(key, sel.lat, sel.lon); } catch { return; }
+  for (let i = 0; i < 60 && id === warmId && !busy && !$('pick').hidden; i++) { if (!i) { Object.assign(real, { lat: sel.lat, lon: sel.lon, g: real.S.globe.getHeight(real.C.Cartographic.fromDegrees(sel.lon, sel.lat)) || 0 }); lookReal(200, -Math.PI / 2, 0, 0); } renderReal(); await sleep(120); }
+}
+async function openReal(key, lat, lon, say) {
+  say('실사 3D 지도를 열고 있어요', 8); let done = false; const e = openEngine(key, lat, lon).finally(() => done = true); e.catch(() => { });
+  for (let p = 8; !done; p = Math.min(38, p + .5)) { if (cancelled) throw Error('cancel'); say('실사 3D 지도를 열고 있어요', p); await sleep(100); } await e; detail(false);
   const { C, S } = real; Object.assign(real, { lat, lon, g: 0, yaw: 0 }); try { real.v.resize(); } catch { } S.camera.frustum.fov = cam.fov * D2R;
   // 위에서 내려다보며 높이를 재서, 건물에 막히지 않은 빈자리를 찾는다
-  say('실제 건물을 불러오고 있어요', 20); lookReal(260, -Math.PI / 2, 0, 0); await settle(5000); real.g = S.globe.getHeight(C.Cartographic.fromDegrees(lon, lat)) || 0; say('출발할 빈자리를 찾고 있어요', 32); lookReal(200, -Math.PI / 2, 0, 0); await settle(6000);
+  say('우리 동네 건물을 불러오고 있어요', 45); real.g = await terrain(lat, lon); if (cancelled) throw Error('cancel'); lookReal(200, -Math.PI / 2, 0, 0); await settle(5000);
   const ky = D2R * R, kx = ky * Math.cos(lat * D2R), mpp = 2 * 200 * Math.tan(cam.fov * D2R / 2) / H, cell = 5, bs = [], k2 = S.canvas.clientWidth / W; renderReal();
   for (let j = -18; j <= 18; j++) for (let i = -14; i <= 14; i++) {
     const p = S.pickPosition(new C.Cartesian2((W / 2 + i * cell / mpp) * k2, (H / 2 + j * cell / mpp) * k2)); if (!p) continue; const q = C.Cartographic.fromCartesian(p), x = (q.longitude / D2R - lon) * kx, z = -(q.latitude / D2R - lat) * ky, t = S.globe.getHeight(q) ?? real.g, h = q.height - t;
@@ -203,12 +220,21 @@ async function openReal(key, lat, lon, say) {
   }
   return bs;
 }
-function closeReal() { if (real) real.f.remove(); real = null; realOn = false; }
-function lookReal(h, pitch, heading, roll) { const { C, S, lat, lon, g } = real; S.camera.setView({ destination: C.Cartesian3.fromDegrees(lon, lat, g + h), orientation: { heading, pitch: clamp(pitch, -Math.PI / 2, Math.PI / 2), roll } }); }
+// 땅 높이를 정확히 잰다. 못 재면 카메라가 땅속에 들어가 화면이 까맣게 된다
+async function terrain(lat, lon) {
+  const { C, S } = real, c = C.Cartographic.fromDegrees(lon, lat); try { const r = await Promise.race([C.sampleTerrainMostDetailed(S.terrainProvider, [c.clone()]), sleep(5000)]); if (r && Number.isFinite(r[0].height)) return r[0].height; } catch { }
+  for (let i = 0; i < 60; i++) { const h = S.globe.getHeight(c); if (Number.isFinite(h) && S.globe.tilesLoaded) return h; lookReal(900 + real.g, -Math.PI / 2, 0, 0); renderReal(); await sleep(80); } return S.globe.getHeight(c) || 0;
+}
+// 그려진 화면이 거의 검은색인지 본다
+const probe = document.createElement('canvas'); probe.width = 12; probe.height = 20; const probeX = probe.getContext('2d', { willReadFrequently: true });
+function isBlack() { renderReal(); probeX.drawImage(real.S.canvas, 0, 0, 12, 20); const d = probeX.getImageData(0, 0, 12, 20).data; let m = 0; for (let i = 0; i < d.length; i += 4) m += d[i] + d[i + 1] + d[i + 2]; return m / 720 < 14; }
+function closeReal() { if (real) real.f.remove(); real = null; engine = null; realOn = false; }
+function lookReal(h, pitch, heading, roll) { const { C, S, lat, lon } = real; if (realOn) { const t = S.globe.getHeight(C.Cartographic.fromDegrees(lon, lat)); if (t > real.g + .5) real.g = t; } const g = real.g; S.camera.setView({ destination: C.Cartesian3.fromDegrees(lon, lat, g + h), orientation: { heading, pitch: clamp(pitch, -Math.PI / 2, Math.PI / 2), roll } }); }
 function renderReal() { real.v.render ? real.v.render() : real.S.render(); }
-async function settle(ms) { const e = performance.now() + ms; let calm = 0; while (performance.now() < e && calm < 8) { if (cancelled) throw Error('cancel'); renderReal(); let ok = real.S.globe.tilesLoaded; const P = real.S.primitives; for (let i = 0; i < P.length; i++) if (P.get(i).show !== false && P.get(i).tilesLoaded === false) ok = false; calm = ok ? calm + 1 : 0; await sleep(90); } }
-// 처음부터 선명하게 보이도록 지나갈 높이를 미리 불러온다
-async function warmReal(say) { const v = [[LOOKH, .02], [LOOKH, .02, 1.57], [LOOKH, .02, 3.14], [LOOKH, .02, 4.71], [20, -.9], [200, -1.1], [200, -.4], [1500, -1], [21000, -.7], [650000, -.6]]; for (let i = 0; i < v.length; i++) { say(i < 6 ? '동네 모습을 선명하게 만들고 있어요' : i < 8 ? '날아갈 하늘길을 준비하고 있어요' : '우주까지 가는 길을 열고 있어요', 42 + i / v.length * 56); lookReal(v[i][0], v[i][1], real.yaw + (v[i][2] || 0), 0); await settle(i < 4 ? 5000 : i < 7 ? 2500 : 1200); } }
+async function settle(ms) { const e = performance.now() + ms; let calm = 0; while (performance.now() < e && calm < 3) { if (cancelled) throw Error('cancel'); renderReal(); let ok = real.S.globe.tilesLoaded; const P = real.S.primitives; for (let i = 0; i < P.length; i++) if (P.get(i).show !== false && P.get(i).tilesLoaded === false) ok = false; calm = ok ? calm + 1 : 0; await sleep(60); } }
+// 눈앞 풍경만 준비되면 시작하고, 나머지는 둘러보는 동안 받는다
+async function warmReal(say) { say('동네 풍경을 펼치고 있어요', 75); lookReal(lookH, lookTilt, real.yaw, 0); await settle(4500);
+  for (let i = 0; i < 4 && isBlack(); i++) { lookH += 35; lookTilt = -.35; lookReal(lookH, lookTilt, real.yaw, 0); await settle(2500); } if (isBlack()) throw Error('black'); say('출발 준비 끝', 100); detail(true); }
 
 /* ---------- 시소 ---------- */
 const PIV = -2.7, LEN = 2.7, TILT = .2, see = new THREE.Group(); see.position.set(0, .78, PIV); const rig = new THREE.Group(); scene.add(rig); rig.add(see);
@@ -289,7 +315,7 @@ function pose(t) {
   haze.value = 16000 + h * 9; hazeCol.value.setRGB(lerp(dusk ? .97 : .78, .42, sp), lerp(dusk ? .70 : .88, .64, sp), lerp(dusk ? .56 : .96, .95, sp));
   bld.visible = h < 6000; yard.visible = h < 1500;
   clouds.visible = h > 15 && h < 120000; for (const c of clouds.children) c.material.opacity = .85 * ss(250, 1100, c.position.distanceTo(cam.position)) * (1 - ss(40000, 110000, h));
-  const look = t < PAN, q = clamp(t / PAN, 0, 1); panAng = look && !manual ? Math.PI * 2 * (q * q * (3 - 2 * q) * .6 + q * .4) : 0; body.visible = !look; if (look) { rig.visible = tramp.visible = yard.visible = false; cam.position.set(0, LOOKH, 0); cam.rotation.set(.02, 0, 0); }
+  const look = t < PAN, q = clamp(t / PAN, 0, 1); panAng = look && !manual ? Math.PI * 2 * (q * q * (3 - 2 * q) * .6 + q * .4) : 0; body.visible = !look; if (look) { rig.visible = tramp.visible = yard.visible = false; cam.position.set(0, lookH, 0); cam.rotation.set(lookTilt, 0, 0); }
   cam.rotation.x = clamp(cam.rotation.x + lookPitch, -1.5, 1.5); world.rotation.y = baseYaw + panAng;
   hud = { k, h, cap, white, lt, t, u };
 }
@@ -354,7 +380,7 @@ function tick(n) {
   const a = time; time = Math.min(TOTAL, time + dt); if (a < PAN && time >= PAN) ui(); pose(time); sounds(a, time); draw(); $('seek').value = time;
   if (time >= TOTAL) { playing = false; if (ac) wind.g.gain.value = 0; if (rec) { const r = rec; setTimeout(() => r.state !== 'inactive' && r.stop(), 200); } ui(); }
 }
-const ui = () => { $('depart').hidden = time >= PAN || !!rec; $('depart').textContent = manual ? '이 방향으로 출발' : '바로 출발'; $('hint').hidden = time >= PAN || !!rec; $('pp').textContent = playing ? '일시정지' : time >= TOTAL ? '다시 보기' : '재생'; $('rec').textContent = rec ? '녹화 그만두기' : '영상 파일로 저장'; $('rec').classList.toggle('on', !!rec); $('seek').disabled = !!rec; $('pp').disabled = !!rec || manual; };
+const ui = () => { busy = $('pick').hidden; $('depart').hidden = time >= PAN || !!rec; $('depart').textContent = manual ? '이 방향으로 출발' : '바로 출발'; $('hint').hidden = time >= PAN || !!rec; $('pp').textContent = playing ? '일시정지' : time >= TOTAL ? '다시 보기' : '재생'; $('rec').textContent = rec ? '녹화 그만두기' : '영상 파일로 저장'; $('rec').classList.toggle('on', !!rec); $('seek').disabled = !!rec; $('pp').disabled = !!rec || manual; };
 function stopRec() { if (rec) { rec.cancel = true; rec.state !== 'inactive' && rec.stop(); rec = null; } }
 $('pp').onclick = () => { audio(); if (time >= TOTAL) { time = 0; manual = false; } playing = !playing; if (!playing) wind.g.gain.value = 0; ui(); };
 $('seek').oninput = e => { manual = false; time = +e.target.value; pose(time); draw(); ui(); };
@@ -367,7 +393,7 @@ $('rec').onclick = () => {
   $('dl').hidden = true; time = 0; manual = false; lookPitch = 0; pose(0); draw(); r.start(500); playing = true; $('msg').textContent = `녹화 중이에요. ${Math.round(TOTAL)}초 동안 이 탭을 그대로 두세요.`; ui();
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; $('msg').textContent = '다른 탭으로 가서 녹화가 중단됐어요. 다시 눌러 주세요.'; ui(); } });
-$('back').onclick = () => { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; show('pick'); map.invalidateSize(); };
+$('back').onclick = () => { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; show('pick'); busy = false; map.invalidateSize(); warm(); };
 
 /* ---------- 불러오는 화면 ---------- */
 let cancelled = false, loadPct = 0;
@@ -378,7 +404,7 @@ function loading(msg, pct) {
   if ($('load').hidden) { loadPct = 0; $('load').hidden = false; let i = Math.floor(Math.random() * TIPS.length); const next = () => $('ltip').textContent = TIPS[i++ % TIPS.length]; next(); clearInterval(tipTimer); tipTimer = setInterval(next, 4500); $('lstop').focus({ preventScroll: true }); }
   loadPct = Math.max(loadPct, pct || 0); $('lmsg').textContent = msg; $('lbar').style.width = loadPct + '%'; $('lpct').textContent = Math.round(loadPct) + '%'; $('lprog').setAttribute('aria-valuenow', Math.round(loadPct));
 }
-$('lstop').onclick = () => { cancelled = true; loadId++; loading(null); };
+$('lstop').onclick = () => { cancelled = true; busy = false; loadId++; loading(null); };
 
 /* ---------- 지역 선택 ---------- */
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([36.3, 127.9], 7); map.attributionControl.setPrefix('');
@@ -395,18 +421,20 @@ function locate(byHand) {
     e => say(e.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 지도에서 직접 눌러 주세요.' : '현재 위치를 찾지 못했어요. 지도에서 직접 눌러 주세요.'), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 $('here').onclick = () => { touched = true; locate(true); };
-function pick(lat, lon, zoom) { sel = { lat, lon }; pin.setLatLng([lat, lon]); if (zoom) map.setView([lat, lon], zoom); $('go').disabled = false; }
+function pick(lat, lon, zoom) { sel = { lat, lon }; pin.setLatLng([lat, lon]); if (zoom) map.setView([lat, lon], zoom); $('go').disabled = false; warm(); }
 map.on('click', e => { touched = true; $('geo').textContent = ''; const p = e.latlng.wrap(); pick(p.lat, p.lng); });
 for (const r of document.querySelectorAll('[name=mode]')) r.onchange = () => setMode(r.value);
 for (const r of document.querySelectorAll('[name=sky]')) r.onchange = () => setDusk(r.value === 'dusk');
 setMode(document.querySelector('[name=mode]:checked').value); setDusk(document.querySelector('[name=sky]:checked').value === 'dusk');
 $('go').onclick = async () => {
-  audio(); $('go').disabled = true; $('err').textContent = ''; cancelled = false; const say = (m, p) => cancelled || loading(m, p), key = window.VWORLD_KEY || ''; realOn = false; let fell = false;
+  audio(); $('go').disabled = true; $('err').textContent = ''; cancelled = false; busy = true; const say = (m, p) => cancelled || loading(m, p), key = window.VWORLD_KEY || ''; realOn = false; let fell = false;
   if (key) {
     try {
       say('실사 3D 지도를 열고 있어요', 3); const bs = await openReal(key, sel.lat, sel.lon, say), spot = findSpot(bs), off = Math.hypot(spot.x, spot.z); let yaw = 0;
       if (off > 3) yaw = Math.atan2(-spot.x, spot.z); else { let m = 0; for (const b of bs) { const d = Math.hypot(b.x, b.z), v = b.h / Math.max(d, 25); if (v > m) { m = v; yaw = Math.atan2(b.x, -b.z); } } }
-      real.lat = sel.lat - spot.z / (D2R * R); real.lon = sel.lon + spot.x / (D2R * R * Math.cos(sel.lat * D2R)); real.yaw = yaw; real.g = real.S.globe.getHeight(real.C.Cartographic.fromDegrees(real.lon, real.lat)) ?? real.g;
+      real.lat = sel.lat - spot.z / (D2R * R); real.lon = sel.lon + spot.x / (D2R * R * Math.cos(sel.lat * D2R)); real.yaw = yaw; real.g = await terrain(real.lat, real.lon);
+      { const near = r => bs.reduce((m, b) => Math.hypot(b.x - spot.x, b.z - spot.z) < r ? Math.max(m, b.h) : m, 0); if (spot.c < 4) real.g += near(7); // 빈터가 없으면 지붕 위에서 출발
+        const roof = near(45) - (spot.c < 4 ? near(7) : 0); lookH = clamp(roof + 9, LOOK0, 120); lookTilt = lookH > 20 ? -.16 : .02; }
       spot.c = Math.min(spot.c, 7.5); baseYaw = yaw; place = [bs, spot]; fitYard(bs, spot, yaw); for (const T of trees) T.visible = false; await warmReal(say); realOn = true;
       $('go').disabled = false; loading(null); cur.title = mkTitle(); cur.real = true; cur.osm = false;
       $('dl').hidden = true; $('msg').textContent = ''; $('seek').max = TOTAL; time = 0; manual = false; lookPitch = 0; playing = true; show('play'); ui(); scrollTo(0, 0); return;
@@ -415,7 +443,7 @@ $('go').onclick = async () => {
   say('동네 건물을 찾고 있어요', 6);
   let bs = await fetchBuildings(sel.lat, sel.lon), spot = bs ? findSpot(bs) : { x: 0, z: 0, c: 99 }, yaw = 0; if (cancelled) { $('go').disabled = false; return; } const failed = !bs, off = Math.hypot(spot.x, spot.z);
   const la = sel.lat - spot.z / (D2R * R), lo = sel.lon + spot.x / (D2R * R * Math.cos(sel.lat * D2R));
-  if (bs) { if (spot.c < 6) bs = bs.filter(b => distTo(b, spot.x, spot.z) >= 6); if (off > 3) yaw = Math.atan2(-spot.x, spot.z); else { let m = 0; for (const b of bs) { const d = Math.hypot(b.x, b.z), v = b.h / Math.max(d, 30); if (d < 200 && v > m) { m = v; yaw = Math.atan2(b.x, -b.z); } } } }
+  lookH = LOOK0; lookTilt = .02; if (bs) { if (spot.c < 6) bs = bs.filter(b => distTo(b, spot.x, spot.z) >= 6); if (off > 3) yaw = Math.atan2(-spot.x, spot.z); else { let m = 0; for (const b of bs) { const d = Math.hypot(b.x, b.z), v = b.h / Math.max(d, 30); if (d < 200 && v > m) { m = v; yaw = Math.atan2(b.x, -b.z); } } } }
   baseYaw = yaw; place = [bs, spot]; fitYard(bs, spot, yaw); cur.osm = !!bs?.length; cur.few = failed ? 'x' : bs.length < 6 ? 'few' : '';
   const r = await loadGround(la, lo, p => say('위성사진을 불러오고 있어요', 15 + p * 84)); $('go').disabled = false; loading(null); if (r < 0 || cancelled) return;
   cur.title = mkTitle(); cur.real = r > .05;

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>추억 오락관 - 3D로 다시 만나는 추억의 게임</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="추억 오락관">
 <meta name="theme-color" content="#0b1220">
 <meta name="description" content="무궁화꽃이 피었습니다, 제기차기, 알까기, 벽돌깨기까지. 그 시절 골목 놀이와 오락실 게임을 설치 없이 바로 즐겨 보세요.">
 <meta name="claude:search" content="어른들을 위한 추억의 게임 모음. 입체 3D 그래픽으로 즐기는 스포츠와 추억의 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 천 가지가 넘고, 블록을 캐고 쌓는 블록 나라도 있으며 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트가 있는 3D 경기이고 홈런 더비와 도전 과제도 있다. 3D multi-sport arcade games portal, summer and winter games collection.">
@@ -163,6 +164,7 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
   </section>
 </main>
 <script src="stats.js?v=1"></script>
+<script src="keep.js?v=1"></script>
 <script src="g3d.js?v=2"></script>
 <script>
 {
@@ -2973,6 +2975,7 @@ function visit(key, how) {  // how가 pop이면 뒤로 가기로 온 것이라 �
   if (sport !== 'home') window.Visit?.('/game/' + sport, SPORTS[sport]);  // 어떤 게임을 열었는지 셈
 }
 window.Visit?.('/', '추억 오락관 첫 화면');
+window.Keep?.start({ playing: () => sport !== 'home' && play[sport]?.mode === 'play', quiet: () => sport === 'home' || (sport !== 'craft' && play[sport]?.mode === 'over' && play[sport].t > 1.6), pause: () => held.clear() });  // 즐겨찾기 권유
 let top0 = 0;  // 게임을 하고 돌아오면 보던 자리로
 $('pick').addEventListener('change', e => { e.target.value === 'home' ? goHome() : visit(e.target.value); e.target.blur(); });
 const jump = d => { const a = sport === 'home' ? EASY : near(), i = a.indexOf(sport); visit(a[i < 0 ? (d > 0 ? 0 : a.length - 1) : (i + d + a.length) % a.length]); };  // 홈에서 고른 묶음 안에서 넘어감

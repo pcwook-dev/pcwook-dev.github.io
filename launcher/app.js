@@ -186,7 +186,7 @@ let engine = null, busy = false, warmId = 0;
 // 지도 엔진은 한 번만 연다. 지도에서 자리를 고르는 동안 미리 열어 둔다
 function openEngine(key, lat, lon) {
   return engine ||= (async () => {
-    window.vworldKey = key; window.vworldStart = [lon, lat]; const f = document.createElement('iframe'); f.src = 'vworld.html?v=2'; f.title = '실사 지도'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    window.vworldKey = key; window.vworldStart = [lon, lat]; const f = document.createElement('iframe'); f.src = 'vworld.html?v=3'; f.title = '실사 지도'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:0;top:0;width:${W * Q}px;height:${H * Q}px;border:0;opacity:.01;pointer-events:none;z-index:-1`; document.body.append(f); real = { f, key };
     let v; for (let i = 0; i < 300 && !(v = f.contentWindow?.ws3d?.viewer)?.scene; i++) { if (f.contentWindow?.vwError) throw Error('key'); await sleep(100); } if (!v?.scene) throw Error('time');
     const C = f.contentWindow.Cesium || f.contentWindow.ws3d.common, m = f.contentWindow.map3d, layer = n => { try { return m.getLayerElement(n); } catch { } };
@@ -225,9 +225,9 @@ async function terrain(lat, lon) {
   const { C, S } = real, c = C.Cartographic.fromDegrees(lon, lat); try { const r = await Promise.race([C.sampleTerrainMostDetailed(S.terrainProvider, [c.clone()]), sleep(5000)]); if (r && Number.isFinite(r[0].height)) return r[0].height; } catch { }
   for (let i = 0; i < 60; i++) { const h = S.globe.getHeight(c); if (Number.isFinite(h) && S.globe.tilesLoaded) return h; lookReal(900 + real.g, -Math.PI / 2, 0, 0); renderReal(); await sleep(80); } return S.globe.getHeight(c) || 0;
 }
-// 그려진 화면이 거의 검은색인지 본다
+// 지도를 못 받아 화면이 까맣거나 한 가지 색뿐인지 본다
 const probe = document.createElement('canvas'); probe.width = 12; probe.height = 20; const probeX = probe.getContext('2d', { willReadFrequently: true });
-function isBlack() { renderReal(); probeX.drawImage(real.S.canvas, 0, 0, 12, 20); const d = probeX.getImageData(0, 0, 12, 20).data; let m = 0; for (let i = 0; i < d.length; i += 4) m += d[i] + d[i + 1] + d[i + 2]; return m / 720 < 14; }
+function isBlack() { renderReal(); probeX.drawImage(real.S.canvas, 0, 0, 12, 20); const d = probeX.getImageData(0, 0, 12, 20).data; const g = []; for (let i = 0; i < d.length; i += 4) g.push((d[i] + d[i + 1] + d[i + 2]) / 3); const m = g.reduce((a, b) => a + b) / g.length, sd = Math.sqrt(g.reduce((a, b) => a + (b - m) ** 2, 0) / g.length); return m < 14 || sd < 5; }
 function closeReal() { if (real) real.f.remove(); real = null; engine = null; realOn = false; }
 function lookReal(h, pitch, heading, roll) { const { C, S, lat, lon } = real; if (realOn) { const t = S.globe.getHeight(C.Cartographic.fromDegrees(lon, lat)); if (t > real.g + .5) real.g = t; } const g = real.g; S.camera.setView({ destination: C.Cartesian3.fromDegrees(lon, lat, g + h), orientation: { heading, pitch: clamp(pitch, -Math.PI / 2, Math.PI / 2), roll } }); }
 function renderReal() { real.v.render ? real.v.render() : real.S.render(); }

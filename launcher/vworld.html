@@ -9,6 +9,7 @@ document.write('<script src="https://map.vworld.kr/js/webglMapInit.js.do?version
 <script>
 window.onload = () => {
   try {
+    vw.isMobile = false; // 휴대폰용 설정은 https가 안 되는 8080 주소를 써서 지도를 못 받는다. PC와 같은 설정을 쓴다
     const [lon, lat] = parent.vworldStart; const map = window.map3d = new vw.Map();
     map.setOption({ mapId: 'vmap', initPosition: new vw.CameraPosition(new vw.CoordZ(lon, lat, 700), new vw.Direction(0, -90, 0)), logo: true, navigation: false });
     map.start();

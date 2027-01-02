@@ -6,7 +6,11 @@ const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t
 
 // 이름, 무게(kg), 최고 높이(m), 비행 시간(초), 올라갈 때 대사, 내려올 때 대사
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
-const Q = phone ? 1.25 : 1.5; // 그림 해상도: 휴대폰 900x1600, PC 1080x1920
+// 지난번에 정상적으로 끝나지 않았으면(메모리 부족으로 탭이 닫힘) 더 가벼운 설정으로 연다
+let crashed = false, lite = false; try { crashed = localStorage.getItem('running') === '1'; lite = phone && (crashed || localStorage.getItem('lite') === '1' || navigator.deviceMemory <= 3); localStorage.removeItem('running'); if (crashed && phone) localStorage.setItem('lite', '1'); } catch { }
+const mark = on => { try { on ? localStorage.setItem('running', '1') : localStorage.removeItem('running'); } catch { } };
+addEventListener('pagehide', () => mark(false)); addEventListener('pageshow', () => { if (typeof busy !== 'undefined' && busy) mark(true); });
+const Q = lite ? .9 : phone ? 1.1 : 1.5; // 그림 해상도
 const SEESAW = [
   ['쌀 한 가마', 80, 2, 1.7, '오, 가볍게 뜨네', ''],
   ['호랑이', 240, 9, 2.4, '얘가 왜 여기 있어?', ''],
@@ -193,15 +197,15 @@ function openEngine(key, lat, lon) {
     for (let i = 0; i < 30 && !layer('facility_build')?._tileset; i++) await sleep(100);
     for (const n of ['poi_base', 'poi_bound', 'hybrid_bound']) try { layer(n).hide(); } catch { }
     v.useDefaultRenderLoop = false; v.scene.requestRenderMode = false;
-    try { v.useBrowserRecommendedResolution = true; v.resolutionScale = 1; v.scene.screenSpaceCameraController.enableInputs = false; v.scene.globe.tileCacheSize = 1500; v.scene.globe.preloadSiblings = true; v.scene.msaaSamples = phone ? 1 : 4; } catch { }
-    try { C.RequestScheduler.maximumRequestsPerServer = 24; C.RequestScheduler.maximumRequests = 80; } catch { }
-    let T = null; try { const b = layer('facility_build'); b.show(); T = b._tileset || null; if (T) { T.skipLevelOfDetail = false; T.cullRequestsWhileMoving = false; T.foveatedTimeDelay = 0; if (phone) T.maximumMemoryUsage = 256; T.customShader = new C.CustomShader({ lightingModel: C.LightingModel.UNLIT, fragmentShaderText: 'void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) { material.diffuse = material.diffuse * 0.9 + 0.025; }' }); } } catch { }
+    try { v.useBrowserRecommendedResolution = true; v.resolutionScale = 1; v.scene.screenSpaceCameraController.enableInputs = false; v.scene.globe.tileCacheSize = lite ? 30 : phone ? 60 : 1000; v.scene.globe.preloadSiblings = !phone; v.scene.globe.preloadAncestors = true; v.scene.msaaSamples = phone ? 1 : 4; } catch { }
+    try { C.RequestScheduler.maximumRequestsPerServer = phone ? 8 : 24; C.RequestScheduler.maximumRequests = phone ? 24 : 80; } catch { }
+    let T = null; try { const b = layer('facility_build'); b.show(); T = b._tileset || null; if (T) { T.skipLevelOfDetail = false; T.cullRequestsWhileMoving = false; T.foveatedTimeDelay = 0; T.maximumMemoryUsage = lite ? 48 : phone ? 96 : 512; T.dynamicScreenSpaceError = true; T.dynamicScreenSpaceErrorDensity = phone ? .004 : .00278; T.dynamicScreenSpaceErrorFactor = phone ? 24 : 6; T.preloadFlightDestinations = false; T.customShader = new C.CustomShader({ lightingModel: C.LightingModel.UNLIT, fragmentShaderText: 'void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) { material.diffuse = material.diffuse * 0.9 + 0.025; }' }); } } catch { }
     v.scene.canvas.addEventListener('webglcontextlost', () => { if (realOn) { realOn = false; playing = false; show('pick'); busy = false; $('err').textContent = '기기 메모리가 부족해 실사 지도가 멈췄어요. 다른 앱을 닫고 다시 눌러 주세요.'; } closeReal(); });
     Object.assign(real, { v, C, S: v.scene, T }); detail(false); return real;
   })().catch(e => { closeReal(); throw e; });
 }
 // 처음엔 거칠게 빨리, 화면이 뜬 뒤에 선명하게
-const fineB = phone ? 12 : 7, fineG = phone ? 1.5 : 1;
+const fineB = lite ? 22 : phone ? 16 : 7, fineG = lite ? 3 : phone ? 2 : 1;
 function detail(fine) { if (real.T) real.T.maximumScreenSpaceError = fine ? phone ? 12 : 7 : 20; real.S.globe.maximumScreenSpaceError = fine ? phone ? 1.5 : 1 : 2.5; }
 async function warm() {
   const id = ++warmId, key = window.VWORLD_KEY; if (!key || busy) return; await sleep(500); if (id !== warmId || busy) return;
@@ -409,9 +413,11 @@ let time = 0, playing = false, last = 0, rec = null, url = '';
 const show = v => { $('pick').hidden = v !== 'pick'; $('play').hidden = v !== 'play'; };
 let tuned = 0;
 // 기기가 여유 있으면 건물을 조금씩 선명하게, 버거우면 해상도를 낮춰 끊기지 않게 한다
+let trimmed = 0;
 function tune(n) {
+  if (phone && n - trimmed > 4000) { trimmed = n; try { real.T?.trimLoadedTiles(); } catch { } }
   if (n - tuned < 900) return; tuned = n; const T = real.T, G = real.S.globe;
-  if (slow > 45) { if (real.v.resolutionScale > .6) real.v.resolutionScale = Math.max(.6, real.v.resolutionScale - .13); else if (T && T.maximumScreenSpaceError < 24) { T.maximumScreenSpaceError += 2; G.maximumScreenSpaceError = Math.min(3, G.maximumScreenSpaceError + .25); } }
+  if (slow > 45) { if (real.v.resolutionScale > .6) real.v.resolutionScale = Math.max(.6, real.v.resolutionScale - .13); else if (T && T.maximumScreenSpaceError < 30) { T.maximumScreenSpaceError += 2; G.maximumScreenSpaceError = Math.min(3, G.maximumScreenSpaceError + .25); } }
   else if (slow < 30) { if (real.v.resolutionScale < 1 && slow < 24) real.v.resolutionScale = Math.min(1, real.v.resolutionScale + .1); if (T && T.maximumScreenSpaceError > fineB) T.maximumScreenSpaceError -= 2; G.maximumScreenSpaceError = Math.max(fineG, G.maximumScreenSpaceError - .25); }
 }
 let slow = 30, prevN = 0, place = null, held = 0, heldP = 0, drag = null, dirty = false;
@@ -460,7 +466,7 @@ $('rec').onclick = () => {
   $('dl').hidden = true; time = 0; manual = false; lookPitch = 0; pose(0); draw(); r.start(500); playing = true; $('msg').textContent = `녹화 중이에요. ${Math.round(TOTAL)}초 동안 이 탭을 그대로 두세요.`; ui();
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && rec) { stopRec(); playing = false; if (wind) wind.g.gain.value = 0; $('msg').textContent = '다른 탭으로 가서 녹화가 중단됐어요. 다시 눌러 주세요.'; ui(); } });
-$('back').onclick = () => { if (big) setBig(false); stopRec(); playing = false; if (wind) wind.g.gain.value = 0; show('pick'); busy = false; map.invalidateSize(); warm(); };
+$('back').onclick = () => { if (big) setBig(false); stopRec(); playing = false; if (wind) wind.g.gain.value = 0; show('pick'); busy = false; mark(false); map.invalidateSize(); if (phone) closeReal(); warm(); };
 
 /* ---------- 불러오는 화면 ---------- */
 let cancelled = false, loadPct = 0;
@@ -476,7 +482,7 @@ function loading(msg, pct, upTo) {
   goal = Math.max(goal, Math.round(pct || 0)); cap = Math.max(cap, upTo || goal); if ($('lmsg').textContent !== msg) $('lmsg').textContent = msg;
 }
 async function fillBar() { while (loadPct < 100 && !cancelled) { loadPct++; paint(); await sleep(12); } }
-$('lstop').onclick = () => { cancelled = true; busy = false; loadId++; loading(null); };
+$('lstop').onclick = () => { cancelled = true; busy = false; mark(false); loadId++; loading(null); };
 
 /* ---------- 지역 선택 ---------- */
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([36.3, 127.9], 7); map.attributionControl.setPrefix('');
@@ -499,7 +505,7 @@ for (const r of document.querySelectorAll('[name=mode]')) r.onchange = () => set
 for (const r of document.querySelectorAll('[name=sky]')) r.onchange = () => setDusk(r.value === 'dusk');
 setMode(document.querySelector('[name=mode]:checked').value); setDusk(document.querySelector('[name=sky]:checked').value === 'dusk');
 $('go').onclick = async () => {
-  audio(); $('go').disabled = true; $('err').textContent = ''; cancelled = false; busy = true; const say = (m, p, c) => cancelled || loading(m, p, c), key = window.VWORLD_KEY || ''; realOn = false; let fell = false;
+  audio(); $('go').disabled = true; $('err').textContent = ''; cancelled = false; busy = true; mark(true); const say = (m, p, c) => cancelled || loading(m, p, c), key = window.VWORLD_KEY || ''; realOn = false; let fell = false;
   if (key) {
     try {
       say('실사 3D 지도를 열고 있어요', 2, 40); const bs = await openReal(key, sel.lat, sel.lon, say), spot = findSpot(bs), off = Math.hypot(spot.x, spot.z); let yaw = 0;
@@ -523,6 +529,6 @@ $('go').onclick = async () => {
   buildTown(bs && bs.map(b => ({ ...b, x: b.x - spot.x, z: b.z - spot.z, p: b.p.map(v => [v[0] - spot.x, v[1] - spot.z]) })), la, lo);
   $('dl').hidden = true; $('msg').textContent = fell ? '실사 3D 지도가 응답하지 않아 위성사진으로 보여드려요.' : cur.few === 'x' ? '건물 정보 서버가 응답하지 않아 건물 없이 보여드려요. 잠시 뒤 다시 해 보세요.' : cur.few ? '이 자리는 공개 지도에 등록된 건물이 거의 없어요. ' : ''; $('seek').max = TOTAL; time = 0; manual = false; lookPitch = 0; playing = true; show('play'); ui(); scrollTo(0, 0);
 };
-pick(37.5735, 126.9769); show('pick'); map.invalidateSize(); pose(0); requestAnimationFrame(tick); locate(false);
+pick(37.5735, 126.9769); show('pick'); map.invalidateSize(); pose(0); requestAnimationFrame(tick); if (crashed && phone) $('err').textContent = '지난번에 휴대폰 메모리가 부족했어요. 이번엔 가벼운 화질로 보여드릴게요.'; locate(false);
 window.__test = t => { playing = false; manual = false; time = t; pose(t); draw(); return { ...hud }; }; window.__fly = (sec, sx, sy, bo) => { playing = false; manual = false; if (time < PAN) { time = PAN; fl = null; } stick = { x: sx || 0, y: sy || 0 }; boost = !!bo; for (let i = 0; i < sec * 30; i++) { time += 1 / 30; stepFly(1 / 30); } pose(time); draw(); return fl; }; window.__seek = t => { time = t; }; window.__steps = () => STEPS.map(s => [s.t0, s[3], DROP]); window.__total = () => TOTAL;
 }

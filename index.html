@@ -168,7 +168,7 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
 </main>
 <script src="stats.js?v=1"></script>
 <script src="keep.js?v=1"></script>
-<script src="g3d.js?v=2"></script>
+<script src="g3d.js?v=3"></script>
 <script>
 {
 /* ───────── 조절하기 쉬운 값 ───────── */
@@ -1202,10 +1202,11 @@ const MINI = {
         for (const i of [-2, -1, 0, 1, 2]) { const p = at(i * .3, 4 - Math.abs(i) * .35); for (let j = 0; j < 6; j++) R(p.x - j / 2, p.y - 6 + j, 1 + j, 1, '#a3352a'); }
       });
       if (g.lv === 0) for (const s of [-1, 1]) { const a = at(s * 1.05, 0), b = at(s * 1.05, 11); line(a.x, a.y - 8, b.x, b.y - 3, 3, '#35b8e0'); }
-      const ballDraw = (x, z) => { const p = at(x, z), r = .2 * p.s; disc(p.x, p.y - r, r + 1, '#2a1c1a'); disc(p.x, p.y - r, r, '#3559b8'); disc(p.x - r * .3, p.y - r * 1.4, r * .35, '#7f9fe8'); if (r > 5) { const a = z * 4; R(p.x + Math.cos(a) * r * .4, p.y - r + Math.sin(a) * r * .4, 2, 2, '#172a63'); } };
+      const ballDraw = (x, z, low = 0) => { const p = at(x, z), r = .2 * p.s; if (c.roll) return c.roll(p.x, p.y, r, z / .2, '#3559b8', low); for (let j = -2; j <= 2; j++) { const w = r * 1.15 * Math.sqrt(1 - j * j / 6.5); R(p.x - w + r * .15, p.y + j * r * .09, w * 2, r * .09 + 1, '#7a4f2a'); } disc(p.x, p.y - r, r + 1, '#2a1c1a'); disc(p.x, p.y - r, r, '#3559b8'); disc(p.x - r * .3, p.y - r * 1.4, r * .35, '#7f9fe8'); if (r > 5) { const a = z * 4; R(p.x + Math.cos(a) * r * .4, p.y - r + Math.sin(a) * r * .4, 2, 2, '#172a63'); } };
       const pinDraw = p => { const q = at(p.x, p.z), h = .85 * q.s; if (p.down) { const a = Math.atan2(p.vz, p.vx || .01), dx = Math.cos(a + p.hx * 3) * h * .8; line(q.x, q.y - 2, q.x + dx, q.y - 3, 4, '#fff'); R(q.x + dx * .6, q.y - 5, 2, 4, '#e0402f'); } else { disc(q.x, q.y - h * .3, h * .19, '#fff'); R(q.x - h * .12, q.y - h * .3, h * .24, h * .3, '#fff'); R(q.x - h * .08, q.y - h * .75, h * .16, h * .4, '#fff'); disc(q.x, q.y - h * .82, h * .13, '#fff'); R(q.x - h * .1, q.y - h * .65, h * .2, 2, '#e0402f'); } };
       const b = m.st === 'roll' && m.ball.z < 14 ? m.ball : null, items = [...m.pins]; if (b) items.push(b);
-      outlined(() => items.filter(p => p !== b).sort((a, z) => z.z - a.z).forEach(pinDraw)); if (b) { ballDraw(b.x, b.z); const front = m.pins.filter(p => p.z < b.z); if (front.length) outlined(() => front.sort((a, z) => z.z - a.z).forEach(pinDraw)); }
+      if (c.spot) for (const p of m.pins) if (!p.down) { const q = at(p.x, p.z); c.spot(q.x, q.y, .13 * q.s, .5); }
+      outlined(() => items.filter(p => p !== b).sort((a, z) => z.z - a.z).forEach(pinDraw)); if (b) { ballDraw(b.x, b.z, b.gutter ? 4 : 0); const front = m.pins.filter(p => p.z < b.z); if (front.length) outlined(() => front.sort((a, z) => z.z - a.z).forEach(pinDraw)); }
       if (m.st === 'pos' || m.st === 'dir') {
         const x = m.st === 'pos' ? this.px(m) : m.x, p = at(x, 0), d = m.st === 'dir' ? this.dx(m) * 1.1 : 0;
         for (let z = .8; z < (m.st === 'dir' ? 8 : 2); z += .7) { const q = at(x + d * .9 * z / 9, z); R(q.x - 2, q.y - 2, 4, 3, '#ffd84a'); } ballDraw(x, 0);

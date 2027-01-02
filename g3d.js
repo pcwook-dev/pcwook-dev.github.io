@@ -158,6 +158,13 @@ if(uStar>0.){vec2 g=vU*vec2(80.,60.),i=floor(g);float r=h21(i);vec2 f=fract(g)-.
       if (a.length > 4) a = a.slice(4); let [x, y, w = im.width, h = im.height] = a; if (x > 330 || x + w < -10 || y > 260 || y + h < 0) return; flush(); const q = picture(im); if (!E) stage('craft'); if (q.full < .93) return c.sp(0, x + w / 2, y + h / 2, w, false, im);
       const big = w >= 18, z0 = big ? 0 : under(x, y, w, h), t = im.back ? 1 : big ? 15 : 3, z = z0 + t, f = far(z); put(px(x + w / 2, z), py(y + h / 2, z), z - t / 2, w / 2 * f, h / 2 * f, t / 2, .5, .4, alpha < 1 ? [1, 1, 1, .4] : '#fff', { t: q.i, m: 1 }); raise(x, y, w, h, z);
     },
+    spot(x, y, r, dark = .5, drop = 0) {  // 바닥에 붙은 부드러운 그림자. 물건이 떠 보이지 않게 함
+      flush(); const z = feet(y), f = far(z), X = px(x, z), g = E.g - 1.1 + drop, N = 14; for (const [k, a] of [[1.5, .16], [1.15, .26], [.75, .5]]) for (let i = 0; i < N; i++) { const p = q => { const t = Math.min(q, N) / N * TAU; return [X + r * f * (.12 + Math.cos(t) * k), g - (1.5 - k) * .3, z + r * f * (Math.sin(t) * k * .8)]; }, o = [X + r * f * .12, g - (1.5 - k) * .3, z]; quad4(o, o, p(i), p(i + 1), [.1, .05, .06, a * dark * 2]); }
+    },
+    roll(x, y, r, turn, col, drop = 0) {  // 바닥에 닿아서 구르는 공. 손가락 구멍과 무늬가 함께 돌아감
+      c.spot(x, y, r, .62, drop); const z = feet(y), f = far(z), q = r * f, X = px(x, z), Y = E.g + drop - q, s = Math.sin(turn), k = Math.cos(turn), on = (a, b, d, w, hue) => { const n = Math.hypot(a, b, d), A = a / n, B = b / n, D = d / n; ballAt(X + A * q * .95, Y - (B * k + D * s) * q * .95, z + (D * k - B * s) * q * .95, w * q, hue, { m: 4 }); };
+      ballAt(X, Y, z, q, col, { m: 4 }); for (const [a, b] of [[-.2, .1], [.2, .1], [0, -.26]]) on(a, b, .9, .125, '#101a3c'); for (let i = 0; i < 16; i++) { const t = i / 16 * TAU; on(Math.cos(t) * .55 + .45 * Math.sin(t), Math.sin(t), -Math.cos(t) * .85, .12, i % 2 ? '#8fb0f5' : '#5f86e0'); } last = null;
+    },
     pie(X, Y, r, n, turn, C) {  // 돌림판: 매끈한 부채꼴과 둥근 테두리
       flush(); put(X, Y, 4, r + 3, r + 3, 4, r + 3, 1.5, '#f4f1e8', { m: 4 }); const z = 8.3, at = (a, q) => [X + Math.sin(a) * q, Y - Math.cos(a) * q, z], m = Math.ceil(72 / n); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = (i - .5 + turn + j / m) / n * 6.28319, b = (i - .5 + turn + (j + 1) / m) / n * 6.28319; quad4(at(a, 0), at(b, 0), at(a, r), at(b, r), C[i % C.length]); }
       for (let i = 0; i < n; i++) { const a = (i - .5 + turn) / n * 6.28319, p = at(a, r); rod(X, Y, z, p[0], p[1], z, .9, '#f4f1e8', { m: 4 }); } ballAt(X, Y, z, 5, '#f4f1e8', { m: 4 }); raise(X - r, Y - r, r * 2, r * 2, z); last = null;

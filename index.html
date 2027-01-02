@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>방과후 올림픽 - 3D로 다시 만나는 추억의 게임</title>
+<title>추억 오락관 - 3D로 다시 만나는 추억의 게임</title>
 <meta name="theme-color" content="#0b1220">
-<meta name="description" content="무궁화꽃이 피었습니다, 제기차기, 알까기, 벽돌깨기까지. 학교 끝나고 하던 골목 놀이와 오락실 게임을 설치 없이 바로 즐겨 보세요.">
+<meta name="description" content="무궁화꽃이 피었습니다, 제기차기, 알까기, 벽돌깨기까지. 그 시절 골목 놀이와 오락실 게임을 설치 없이 바로 즐겨 보세요.">
 <meta name="claude:search" content="어른들을 위한 추억의 게임 모음. 입체 3D 그래픽으로 즐기는 스포츠와 추억의 게임 모음. 홈 화면에서 야구, 양궁, 축구 승부차기, 볼링, 농구, 스피드 스케이트, 복싱, 100m 달리기, 멀리뛰기, 역도, 탁구, 수영, 사격, 스키점프를 골라 버튼 한두 개로 즐기고 메달을 모은다. 그 밖에 오락실 게임, 추억의 놀이, 두뇌 퍼즐, 순발력 게임까지 모두 천 가지가 넘고, 블록을 캐고 쌓는 블록 나라도 있으며 즐겨찾기와 검색이 있다. 야구는 타격, 투구, 도루, 번트가 있는 3D 경기이고 홈런 더비와 도전 과제도 있다. 3D multi-sport arcade games portal, summer and winter games collection.">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -128,7 +128,7 @@ button,select{font-weight:700}.tv{padding:12px 12px 8px;border-radius:20px;backg
 <body>
 <nav id="tabs" aria-label="종목 이동"><button data-go="home" id="tab-home">🏠 홈</button><button id="prev" aria-label="이전 종목">◀</button><select id="pick" aria-label="종목 고르기"></select><button id="nextgame" aria-label="다음 종목">▶</button></nav>
 <main id="home">
-  <header><div><h1>방과후 <span>올림픽</span></h1><p id="intro"></p><p id="tally"></p><div class="starts"><button data-pro="1" class="main">야구 시작</button><button id="any">아무거나 하기</button></div></div></header>
+  <header><div><h1>추억 <span>오락관</span></h1><p id="intro"></p><p id="tally"></p><div class="starts"><button data-pro="1" class="main">야구 시작</button><button id="any">아무거나 하기</button></div></div></header>
   <section id="parents"><details><summary>부모님께: 이 게임을 만든 이유</summary><p>아이들이 쇼츠 영상에 오래 빠져 있는 모습을 보고 만들었어요. 끝없이 넘기는 영상보다, 규칙이 간단하고 한 판이 금방 끝나는 게임이 낫겠다고 생각했어요.</p><p>스트레스를 받을 때 잠깐 즐기고 쉽게 그만둘 수 있게, 다음 게임으로 저절로 넘어가지 않아요. 부모님이 어릴 때 하던 놀이도 많으니 함께 해 보세요.</p><p>정해 둔 시간만큼 놀면, 하던 판이 끝난 뒤에 쉬어 가자고 알려 줘요. 억지로 막지는 않아요.</p></details><label id="restset" hidden>쉬어 가기 안내 <select id="restmin"></select></label></section>
   <p id="no3d" hidden>이 기기에서는 3D를 켤 수 없어서 간단한 그림으로 보여 드려요.</p>
   <div id="find"><input id="search" type="search" placeholder="게임 이름이나 번호로 찾기" aria-label="게임 찾기" autocomplete="off"></div>
@@ -996,7 +996,7 @@ function render() {
   const blink = calm || Math.floor(g.clock * 2) % 2 === 0;
   if (g.mode === 'title') {
     R(172, 125, 140, 22, '#ffd84a'); R(172, 145, 140, 2, '#c79f1e'); text(`${myName()} · ${park().city} 구장 ▶`, 242, 129, 12, '#2b2420', 'center');
-    text('방과후', 160, 26, 24, '#fff', 'center', '#1c3f8f'); text('홈런왕', 160, 56, 48, '#ffd84a', 'center', '#a3251a');
+    text('추억의', 160, 26, 24, '#fff', 'center', '#1c3f8f'); text('홈런왕', 160, 56, 48, '#ffd84a', 'center', '#a3251a');
     panel(172, 150, 140, 66); text(g.match ? '공수교대 경기' : '홈런 도전', 242, 158, 12, '#fff', 'center'); text(`◀ ${LEVELS[g.lv].name} ▶`, 242, 174, 12, '#fff', 'center');
     if (blink) text('눌러서 시작!', 242, 194, 12, '#ffd84a', 'center');
   } else if (g.mode === 'msg') {
@@ -1242,7 +1242,7 @@ const MINI = {
     draw(m) {
       scene('basketball', () => {
         R(0, 0, W, H, '#5b2f86'); for (let i = 0; i < 6; i++) R(20 + i * 54, 22, 30, 6, '#fff6c8'); fans(0, 62, W, 88, '#3d1f63', TEAM); for (let i = 0; i < 4; i++) R(0, 82 + i * 20, W, 2, '#2c1549');
-        R(0, 150, W, 22, '#e8620f'); R(0, 150, W, 2, '#ffb27a'); text('방과후 올림픽', 130, 155, 12, '#fff', 'center');
+        R(0, 150, W, 22, '#e8620f'); R(0, 150, W, 2, '#ffb27a'); text('추억 오락관', 130, 155, 12, '#fff', 'center');
         R(0, 172, W, 68, '#dba35b'); for (let y = 178; y < H; y += 9) R(0, y, W, 1, '#c78d48'); for (let i = 0; i < 40; i++) R(i * 53 % W, 172 + i * 9 % 68, 1, 8, '#c78d48');
         R(95, 196, 3, 20, '#fff'); text('3점', 66, 222, 12, '#8a4a16', 'center'); text('2점', 146, 222, 12, '#8a4a16', 'center');
         R(298, 70, 7, 140, '#39404f'); R(286, 80, 14, 5, '#39404f'); R(292, 206, 20, 6, '#2b2f3d'); R(279, 50, 6, 50, '#fff'); R(279, 50, 2, 50, '#c5ccd9'); R(277, 74, 2, 16, '#e0402f');
@@ -2917,7 +2917,7 @@ const HALL = [  // 홈에 펼쳐 놓는 스포츠
 const RETRO = [  // 첫 화면에 펼쳐 놓는 추억의 대표 게임
   ['해 질 때까지 골목에서', ['still-1', 'keep-1', 'sling-1', 'putt-3', 'tug-1', 'rope-1', 'throw-3', 'throw-2', 'ladder-1', 'catch-1']],
   ['동전 쥐고 달려간 오락실', ['blocks', 'galaxy', 'bubble', 'brick-1', 'dodge-1', 'snake-1', 'cross-1', 'road-1', 'crane-1', 'whack-1']],
-  ['체육 시간과 운동회', ['baseball', 'sprint', 'dodgeball', 'soccer', 'tug-2', 'armwrestle', 'pingpong', 'longjump']],
+  ['온몸으로 한판 승부', ['baseball', 'sprint', 'dodgeball', 'soccer', 'tug-2', 'armwrestle', 'pingpong', 'longjump']],
 ].map(([t, a]) => [t, a.filter(k => SPORTS[k])]), BEST = RETRO.flatMap(h => h[1]);
 const EASY = ['still-1', 'keep-1', 'putt-3', 'sling-1', 'blocks', 'brick-1', 'galaxy', 'dodge-1', 'crane-1', 'whack-1', 'baseball', 'sprint', 'dodgeball', 'armwrestle'], HARD = ['', '쉬움', '보통', '어려움'];
 let favs = []; try { favs = (JSON.parse(localStorage.getItem('olympic-favs')) || []).filter(k => SPORTS[k]); } catch {}
@@ -2968,7 +2968,7 @@ function visit(key, how) {  // how가 pop이면 뒤로 가기로 온 것이라 �
   MINI[sport]?.leave?.(); if (g.mode === 'team') g.mode = 'title'; sport = SPORTS[key] ? key : 'home'; ready2(sport); held.clear(); if (sport === 'home' && big) setBig(false); fit();
   $('home').hidden = sport !== 'home'; $('stage').hidden = sport === 'home';
   $('tab-home').setAttribute('aria-pressed', sport === 'home'); showStars();
-  if (sport === 'home') { showRecords(); showList(); } else { $('game').textContent = `${NO[sport]}번 ` + (sport === 'baseball' ? '야구 · 방과후 홈런왕' : SPORTS[sport]); sport === 'baseball' ? controls() : miniControls(); }
+  if (sport === 'home') { showRecords(); showList(); } else { $('game').textContent = `${NO[sport]}번 ` + (sport === 'baseball' ? '야구 · 추억의 홈런왕' : SPORTS[sport]); sport === 'baseball' ? controls() : miniControls(); }
   if (how !== 'pop') try { if (was === 'home' && sport !== 'home') history.pushState({ in: 1 }, '', urlOf(sport)); else history.replaceState(sport === 'home' ? null : history.state, '', urlOf(sport)); } catch {}
   scrollTo(0, sport === 'home' ? top0 : 0);
 }

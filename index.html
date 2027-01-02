@@ -1219,16 +1219,17 @@ const MINI = {
   /* ───── 농구 ───── */
   basketball: {
     name: '농구', rule: '8번 던져 20점 만점, 먼 곳은 3점',
-    help: '힘 막대가 알맞은 곳에 왔을 때 누르세요. 골대에서 멀수록 더 세게 던져야 해요. 어려움에서는 초록 칸이 보이지 않아요.',
+    help: '힘 막대가 알맞은 곳에 왔을 때 누르세요. 골대에서 멀수록 더 세게 던져야 해요. 초록 칸에서 멈추면 들어가요. 어려울수록 초록 칸이 좁아요.',
     label: m => m.st === 'aim' ? '던지기!' : '들어가라!',
     spots: [182, 84, 150, 62, 168, 44, 126, 74],
     reset(m) { Object.assign(m, { n: 0, pts: 0, made: 0 }); this.next(m); },
     next(m) { m.px = this.spots[m.n]; m.st = 'aim'; m.t = 0; m.ball = null; m.in = false; },
-    need(m) { const dx = 258 - (m.px + 8), a = 1.08; return (Math.sqrt(420 * dx * dx / (2 * Math.cos(a) ** 2 * (dx * Math.tan(a) - 68))) - 240) / 160; },
+    arc: m => Math.max(1.08, Math.atan(.9 + 136 / (250 - m.px))),  // 가까울수록 높이 던져야 공이 위에서 떨어져 들어감
+    need(m) { const dx = 258 - (m.px + 8), a = this.arc(m); return (Math.sqrt(420 * dx * dx / (2 * Math.cos(a) ** 2 * (dx * Math.tan(a) - 68))) - 240) / 160; },
     bar: m => saw(m.t, [1.25, 1, .8][g.lv]), ease: () => [.07, .05, .035][g.lv],
     press(m) {
       if (m.st !== 'aim') return; let p = this.bar(m); const n = this.need(m); m.power = p; if (Math.abs(p - n) < this.ease()) p = n; else p += Math.sign(p - n) * .03;
-      const v = 240 + p * 160; m.ball = { x: m.px + 8, y: 160, vx: v * Math.cos(1.08), vy: -v * Math.sin(1.08) }; m.st = 'fly'; m.t = 0; beep(300, 0, .12, 'triangle', .06, 600);
+      const v = 240 + p * 160; m.ball = { x: m.px + 8, y: 160, vx: v * Math.cos(this.arc(m)), vy: -v * Math.sin(this.arc(m)) }; m.st = 'fly'; m.t = 0; beep(300, 0, .12, 'triangle', .06, 600);
     },
     update(m, dt) {
       if (m.st === 'fly') {
@@ -1259,7 +1260,7 @@ const MINI = {
       outlined(() => kid(m.px, 212 - (m.st === 'fly' && m.t < .35 ? 10 * Math.sin(m.t / .35 * Math.PI) : 0), 3.2, MINE, -1, { arms: 'up', legs: MINE.main }));
       if (!u) ball(m.px + 4, 160 - 2 + (calm ? 0 : Math.round(Math.sin(g.clock * 5)))); else if (m.ball.x < 360) ball(m.ball.x, m.ball.y);
       net(); R(242, 90, 33, 3, '#ff5a1f'); R(242, 90, 33, 1, '#ffb27a');
-      const gx = 12, gy = 30; R(gx - 4, gy - 3, 128, 18, '#1b2130'); R(gx, gy, 120, 12, '#46506a'); const n = this.need(m), e = this.ease(); if (g.lv < 2) R(gx + (n - e) * 118, gy, e * 236, 12, '#5fd35f'); const p = m.st === 'aim' ? this.bar(m) : m.power; R(gx + p * 118 - 1, gy - 2, 4, 16, '#2a1c1a'); R(gx + p * 118, gy - 1, 2, 14, '#fff'); text('힘', gx + 128, gy, 12, '#fff');
+      const gx = 12, gy = 30; R(gx - 4, gy - 3, 128, 18, '#1b2130'); R(gx, gy, 120, 12, '#46506a'); const n = this.need(m), e = this.ease(); R(gx + (n - e) * 118, gy, e * 236, 12, '#5fd35f'); const p = m.st === 'aim' ? this.bar(m) : m.power; R(gx + p * 118 - 1, gy - 2, 4, 16, '#2a1c1a'); R(gx + p * 118, gy - 1, 2, 14, '#fff'); text('힘', gx + 128, gy, 12, '#fff');
       if (m.st === 'show') shout(m.msg, 118, m.in ? '#ffd84a' : '#ff9c8c');
     },
   },

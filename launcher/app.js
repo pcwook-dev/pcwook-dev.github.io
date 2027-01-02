@@ -369,7 +369,7 @@ let tuned = 0;
 function tune(n) {
   if (n - tuned < 900) return; tuned = n; const T = real.T, G = real.S.globe;
   if (slow > 45) { if (real.v.resolutionScale > .6) real.v.resolutionScale = Math.max(.6, real.v.resolutionScale - .13); else if (T && T.maximumScreenSpaceError < 24) { T.maximumScreenSpaceError += 2; G.maximumScreenSpaceError = Math.min(3, G.maximumScreenSpaceError + .25); } }
-  else if (slow < 30) { if (T && T.maximumScreenSpaceError > fineB) T.maximumScreenSpaceError -= 2; G.maximumScreenSpaceError = Math.max(fineG, G.maximumScreenSpaceError - .25); }
+  else if (slow < 30) { if (real.v.resolutionScale < 1 && slow < 24) real.v.resolutionScale = Math.min(1, real.v.resolutionScale + .1); if (T && T.maximumScreenSpaceError > fineB) T.maximumScreenSpaceError -= 2; G.maximumScreenSpaceError = Math.max(fineG, G.maximumScreenSpaceError - .25); }
 }
 let slow = 30, prevN = 0, place = null, held = 0, heldP = 0, drag = null, dirty = false;
 // 보는 방향 바꾸기: 둘러보는 중에 손대면 자동 회전을 멈추고 그 자리에서 직접 본다
@@ -385,7 +385,8 @@ function tick(n) {
   requestAnimationFrame(tick); const dt = Math.min(.05, (n - last) / 1000); last = n; if ($('play').hidden) return;
   if (held || heldP) turn(held * dt * 1.3, heldP * dt); else if (!drag && time >= PAN && playing && Math.abs(lookPitch) > .001) lookPitch *= Math.exp(-dt * .45);
   if (manual) { pose(time); draw(); return; } if (!playing) { if (dirty || realOn) { dirty = false; pose(time); draw(); } return; }
-  slow = lerp(slow, Math.min(n - prevN, 250), .08); prevN = n; if (realOn) tune(n);
+  if (n - prevN < 400) slow = lerp(slow, n - prevN, .08); prevN = n; // 긴 공백은 다른 앱에 다녀온 것이라 세지 않는다
+  if (realOn) tune(n);
   const a = time; time = Math.min(TOTAL, time + dt); if (a < PAN && time >= PAN) ui(); pose(time); sounds(a, time); draw(); $('seek').value = time;
   if (time >= TOTAL) { playing = false; if (ac) wind.g.gain.value = 0; if (rec) { const r = rec; setTimeout(() => r.state !== 'inactive' && r.stop(), 200); } ui(); }
 }
